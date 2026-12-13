@@ -1,18 +1,29 @@
-# VendorFlow 3.0 starter
-This is the first synchronized foundation, not a complete accounting release.
+# VendorFlow 3.1 UI update
 
-## Setup
-1. Create a Supabase project.
-2. Run `supabase/schema.sql` in its SQL Editor.
-3. Enable Anonymous Sign-Ins in Supabase Authentication.
-4. Deploy `supabase/functions/unlock` as an Edge Function named `unlock`.
-5. Set the Edge Function secret `VENDORFLOW_SHARED_CODE` to a strong shared code. Supabase supplies the standard URL, anon key and service-role key to deployed functions.
-6. Upload the contents of this folder to the root of a GitHub Pages repository.
-7. On each phone, open the Pages URL and enter the project URL, public anon key and same shared code.
+This is a front-end upgrade for the existing VendorFlow 3.0 Supabase project. It does not change or delete your Supabase tables, records, Edge Function, or shared access secret.
 
-The service-role key and shared code must never be placed in the website JavaScript. The Edge Function checks the code and grants an authorization claim; database RLS policies protect the tables.
+## Publish
+Replace the existing root files in your GitHub Pages repository with the files in this folder:
+- index.html
+- app.js
+- style.css
+- manifest.json
+- service-worker.js
+- icon-192.png
+- icon-512.png
 
-## Current scope and limitations
-Vendor, invoice and payment add/edit/delete; shared cloud tables; realtime refresh; mobile responsive layout. The shared code authorizes anyone who knows it, so share only with trusted people and rotate if exposed.
+Keep your existing `supabase/` folder and its contents. Do not rerun the SQL schema and do not redeploy the unlock function for this visual update.
 
-Not yet implemented: invoice payment allocations, detailed running ledger rows, offline edit queue, import/migration from old VendorFlow, audit log and accounting controls. Existing local records are NOT automatically migrated. Export a JSON backup from the old app and keep it safe. This starter is not audited accounting software; test with sample data first.
+## Improvements
+- Larger text, buttons, form fields and touch targets.
+- Dashboard summary cards, recent monthly invoice/payment chart, and top outstanding vendor chart.
+- Simpler tabs and clearer empty states.
+- Remembers the Supabase project URL and public key on each phone. The Supabase anonymous-auth session is restored after refresh when still valid, so the shared access code is not normally needed on every page load.
+- A manual refresh button and realtime updates.
+
+## Important security and scope notes
+- Only the public project URL and public anon/publishable key are stored in this phone's browser local storage. The shared access code is not stored.
+- If browser storage is cleared, the app is opened in a different browser/device, the session expires/revokes, or the device is locked out, the shared code may be needed again.
+- This is online cloud sync; offline edits are not queued.
+- This UI upgrade does not add invoice payment allocations, audit logs, or full transaction-by-transaction ledger accounting. The ledger view summarizes opening balance, invoices, payments and current balance.
+- Test with sample records first and keep a backup of important records.
