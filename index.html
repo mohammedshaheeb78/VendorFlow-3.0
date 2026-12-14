@@ -2,8 +2,24 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b67"><title>VendorFlow 3.1</title><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css"></head>
 <body><header><div><h1>VendorFlow</h1><p>Vendor balance manager</p></div><div class="head-actions"><span id="status" class="status">Not connected</span><button id="logout" class="ghost" hidden>Lock</button></div></header>
 <main><section id="setup" class="panel setup"><div class="brand-mark">VF</div><h2>Connect your workspace</h2><p class="muted">Enter these details once on this phone. VendorFlow will remember the connection.</p>
-<label>Supabase Project URL<input id="url" autocomplete="url" placeholder="https://your-project.supabase.co"></label><label>Supabase public key<textarea id="key" rows="3" placeholder="Paste publishable / anon key"></textarea></label><label>Shared access code<input id="code" type="password" autocomplete="current-password"></label><button id="connect" class="primary wide">Connect to VendorFlow</button><p id="msg" class="message">Use the same shared access code on each phone.</p></section>
-<section id="app" hidden><div class="welcome"><div><h2 id="greeting">Your overview</h2><p class="muted">A clear picture of your vendor balances.</p></div><button id="refresh" class="secondary">↻ Refresh</button></div>
+<label>Supabase Project URL
+  <input id="url" autocomplete="url"
+    placeholder="https://your-project.supabase.co">
+</label>
+
+<label>Supabase publishable key
+  <textarea id="key" rows="3"
+    placeholder="Paste publishable / anon key"></textarea>
+</label>
+
+<button id="connect" class="primary wide">
+  Continue to Email Login
+</button>
+
+<p id="msg" class="message">
+  Enter your Supabase connection details once. You'll sign in with your email and password next.
+</p>
+</section>
 <nav aria-label="Main navigation"><button class="active" data-tab="dashboard">Overview</button><button data-tab="vendors">Vendors</button><button data-tab="invoices">Invoices</button><button data-tab="payments">Payments</button><button data-tab="ledger">Ledger</button></nav>
 <section id="dashboard" class="view"><div class="stats"><article><span>Total vendors</span><b id="vc">0</b><small>In your workspace</small></article><article><span>Invoices</span><b id="ic">0</b><small>Recorded invoices</small></article><article><span>Payments</span><b id="pc">0</b><small>Recorded payments</small></article><article class="highlight"><span>Total outstanding</span><b id="due">₹0.00</b><small>Opening balance + invoices − payments</small></article></div>
 <div class="charts"><article class="chart-card"><h3>Monthly activity</h3><p class="muted">Invoice and payment totals for recent months</p><div id="activityChart" class="bar-chart"></div><div class="legend"><span><i class="invoice-dot"></i> Invoices</span><span><i class="payment-dot"></i> Payments</span></div></article><article class="chart-card"><h3>Top outstanding vendors</h3><p class="muted">Vendors with the largest balances</p><div id="vendorChart"></div></article></div><p class="sync-note">✓ Changes sync through the cloud when this phone is online.</p></section>
