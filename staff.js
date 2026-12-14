@@ -3,7 +3,7 @@
  const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let staff=[],attendance=[],leaves=[],payroll=[],payments=[],activePane='directory';
- const today=()=>new Date().toLocaleDateString('en-CA');
+ const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
  const notify=m=>alert(m);
  function pane(name){activePane=name;document.querySelectorAll('[data-staff-tab]').forEach(b=>b.classList.toggle('active',b.dataset.staffTab===name));document.querySelectorAll('.staff-pane').forEach(s=>s.hidden=s.id!=='staff-'+name);if(name==='attendance')renderAttendance();if(name==='leaves')renderLeaves();if(name==='payroll')renderPayroll();}
  document.querySelectorAll('[data-staff-tab]').forEach(b=>b.addEventListener('click',()=>pane(b.dataset.staffTab)));
