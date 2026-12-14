@@ -33,15 +33,67 @@ window.edit=open;$('cancel').onclick=()=>$('dlg').close();
 window.del=async(t,id)=>{if(!confirm('Delete this record?'))return;if(t==='vendors'&&(data.invoices.some(x=>x.vendor_id===id)||data.payments.some(x=>x.vendor_id===id)))return alert('Delete linked invoices and payments first.');let {error}=await db.from(t).delete().eq('id',id);if(error)alert(error.message);else await load()};
 $('form').onsubmit=async e=>{e.preventDefault();let obj=Object.fromEntries(new FormData(e.target));for(let k of ['amount','opening_balance'])if(k in obj)obj[k]=Number(obj[k]||0);let q=editing.id?db.from(editing.t).update(obj).eq('id',editing.id):db.from(editing.t).insert(obj);let {error}=await q;if(error)alert(error.message);else{$('dlg').close();await load()}};
 async function load(){ $('status').textContent='Syncing…';for(let t of Object.keys(data)){let r=await db.from(t).select('*').order('created_at');if(r.error){$('status').textContent='Sync issue';alert(r.error.message);return}data[t]=r.data||[]}render();$('status').textContent='Connected · Synced'}
-async function startClient(url,key,unlockCode){db=window.supabase.createClient(url,key);let sess=await db.auth.getSession();if(!sess.data.session){let a=await db.auth.signInAnonymously();if(a.error)throw a.error}
- if(unlockCode){let r=await db.functions.invoke('unlock',{body:{code:unlockCode}});if(r.error||!r.data?.ok)throw Error(r.data?.error||r.error?.message||'Access denied');let refreshed=await db.auth.refreshSession();if(refreshed.error)throw refreshed.error}
- const u=await db.auth.getUser();if(u.error)throw u.error;if(u.data.user?.app_metadata?.vendorflow_access!=='true')throw Error('This phone needs the shared access code again.');
- localStorage.setItem('vf_url',url);localStorage.setItem('vf_key',key);showApp();await load();
- if(channel)db.removeChannel(channel);channel=db.channel('vendorflow-live').on('postgres_changes',{event:'*',schema:'public'},()=>load()).subscribe();
+
+async function startClient(url,key){
+ db=window.supabase.createClient(url,key);
+
+ const {data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+
+ if(!sessionData.session){
+  window.location.replace('./login.html');
+  return;
+ }
+
+ const {data:access,error:accessError}=await db.functions.invoke('unlock');
+
+ if(errorAccess(accessError,access)){
+  await db.auth.signOut();
+  window.location.replace('./login.html');
+  return;
+ }
+
+ const refreshed=await db.auth.refreshSession();
+ if(refreshed.error)throw refreshed.error;
+
+ const u=await db.auth.getUser();
+ if(u.error)throw u.error;
+
+ if(u.data.user?.app_metadata?.vendorflow_access!=='true'){
+  await db.auth.signOut();
+  window.location.replace('./login.html');
+  return;
+ }
+ localStorage.setItem('vf_url',url);
+ localStorage.setItem('vf_key',key);
+ showApp();
+ await load();
+
+ if(channel)db.removeChannel(channel);
+ channel=db.channel('vendorflow-live')
+  .on('postgres_changes',{event:'*',schema:'public'},()=>load())
+  .subscribe();
 }
-$('connect').onclick=async()=>{const url=$('url').value.trim().replace(/\/+$/,''),key=$('key').value.trim(),code=$('code').value;if(!url||!key||!code){$('msg').textContent='Please fill in all three fields.';return}try{$('connect').disabled=true;$('connect').textContent='Connecting…';await startClient(url,key,code);$('code').value='';$('msg').textContent='Connected successfully.'}catch(e){$('msg').textContent='Connection failed: '+e.message; $('status').textContent='Not connected'}finally{$('connect').disabled=false;$('connect').textContent='Connect to VendorFlow'}};
+function errorAccess(error,access){
+ return !!error || !access?.ok;
+}
+$('connect').onclick=()=>{
+ const url=$('url').value.trim().replace(/\/+$/,'');
+ const key=$('key').value.trim();
+if(!url||!key){
+  $('msg').textContent='Please enter your Supabase URL and publishable key.';
+  return;
+ }
+ localStorage.setItem('vf_url',url);
+ localStorage.setItem('vf_key',key);
+ window.location.href='./login.html';
+};
 $('refresh').onclick=()=>load();
-$('logout').onclick=async()=>{if(!confirm('Lock VendorFlow on this phone? Your saved connection details will remain, but you may need the shared code to unlock again.'))return; if(db)await db.auth.signOut();showSetup('Workspace locked. Enter the shared access code to reconnect.');};
+$('logout').onclick=async()=>{
+ if(!confirm('Sign out of VendorFlow on this phone?'))return;
+ if(db)await db.auth.signOut();
+window.location.replace('./login.html');
+};
 async function restore(){const url=localStorage.getItem('vf_url'),key=localStorage.getItem('vf_key');if(url&&key){$('url').value=url;$('key').value=key;try{await startClient(url,key,null)}catch(e){showSetup('Please unlock this phone again: '+e.message)}}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 restore();
