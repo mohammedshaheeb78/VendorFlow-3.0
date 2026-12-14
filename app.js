@@ -32,7 +32,7 @@ function open(t,id){editing={t,id};let x=id?data[t].find(a=>a.id===id):{};$('dt'
 window.edit=open;$('cancel').onclick=()=>$('dlg').close();
 window.del=async(t,id)=>{if(!confirm('Delete this record?'))return;if(t==='vendors'&&(data.invoices.some(x=>x.vendor_id===id)||data.payments.some(x=>x.vendor_id===id)))return alert('Delete linked invoices and payments first.');let {error}=await db.from(t).delete().eq('id',id);if(error)alert(error.message);else await load()};
 $('form').onsubmit=async e=>{e.preventDefault();let obj=Object.fromEntries(new FormData(e.target));for(let k of ['amount','opening_balance'])if(k in obj)obj[k]=Number(obj[k]||0);let q=editing.id?db.from(editing.t).update(obj).eq('id',editing.id):db.from(editing.t).insert(obj);let {error}=await q;if(error)alert(error.message);else{$('dlg').close();await load()}};
-async function load(){ $('status').textContent='Syncing…';for(let t of Object.keys(data)){let r=await db.from(t).select('*').order('created_at');if(r.error){$('status').textContent='Sync issue';alert(r.error.message);return}data[t]=r.data||[]}render();$('status').textContent='Connected · Synced'}
+async function load(){ $('status').textContent='Syncing…';for(let t of Object.keys(data)){let r=await db.from(t).select('*').order('created_at');if(r.error){$('status').textContent='Sync issue';alert(r.error.message);return}data[t]=r.data||[]}render();if(window.loadStaffData)await window.loadStaffData();$('status').textContent='Connected · Synced'}
 
 async function startClient(url,key){
  db=window.supabase.createClient(url,key);
