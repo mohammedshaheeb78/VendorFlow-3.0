@@ -45,6 +45,7 @@
       font-size: 17px;
       font-weight: bold;
     }
+    button:disabled { opacity: .6; }
     #message { margin-top: 16px; }
   </style>
 </head>
@@ -61,7 +62,7 @@
       <input id="password" type="password"
         autocomplete="current-password" required>
 
-      <button type="submit">Sign in</button>
+      <button id="loginButton" type="submit">Sign in</button>
     </form>
 
     <p id="message" role="status"></p>
@@ -71,21 +72,61 @@
     import { createClient } from
       "https://esm.sh/@supabase/supabase-js@2";
 
-    // Configuration will be added after we verify
-    // the existing VendorFlow Supabase settings.
     const message = document.getElementById("message");
+    const form = document.getElementById("loginForm");
+    const button = document.getElementById("loginButton");
 
-    message.textContent =
-      "Login page created. Configuration is not complete yet.";
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      message.textContent = "Signing in...";
 
-    document.getElementById("loginForm").addEventListener(
-      "submit", event => {
-        event.preventDefault();
-        message.textContent =
-          "Please wait for the next setup step.";
+      try {
+        const url = localStorage.getItem("vf_url");
+        const key = localStorage.getItem("vf_key");
+
+        if (!url || !key) {
+          throw new Error(
+            "Supabase connection details are missing. Open VendorFlow once and check its saved connection."
+          );
+        }
+
+        const supabase = createClient(url, key);
+
+        const { error: loginError } =
+          await supabase.auth.signInWithPassword({
+            email: document.getElementById("email").value.trim(),
+            password: document.getElementById("password").value
+          });
+
+        if (loginError) throw loginError;
+
+        message.textContent = "Checking administrator access...";
+
+        const { data, error } =
+          await supabase.functions.invoke("unlock");
+
+        if (error || !data?.ok) {
+          await supabase.auth.signOut();
+          throw new Error(
+            data?.error || error?.message || "Access denied."
+          );
+        }
+
+        const { error: refreshError } =
+          await supabase.auth.refreshSession();
+
+        if (refreshError) throw refreshError;
+
+        window.location.replace("./index.html");
+
+      } catch (error) {
+        message.textContent = error.message;
+        button.disabled = false;
       }
-    );
+    });
   </script>
 </body>
 </html>
+
 
