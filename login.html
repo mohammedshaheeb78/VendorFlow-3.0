@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,199 +47,193 @@
       font-weight: bold;
     }
     button:disabled { opacity: .6; }
-    #message { margin-top: 16px; }
+    #message { margin-top: 16px; overflow-wrap: anywhere; }
+    a { color: #2563eb; text-decoration: none; }
   </style>
 </head>
 <body>
   <main class="panel">
     <h1>VendorFlow</h1>
-   <p>Sign in with your email and password.</p>
+    <p>Sign in with your email and password.</p>
 
-<p>
-  <a href="#" id="forgotPassword"
-     style="color:#2563eb;text-decoration:none;">
-    Forgot Password?
-  </a>
-</p>
+    <p><a href="#" id="forgotPassword">Forgot Password?</a></p>
 
-<div id="resetSection" hidden>
-  <label for="resetPassword">New password</label>
-  <input id="resetPassword" type="password"
-         autocomplete="new-password" minlength="8">
+    <div id="resetSection" hidden>
+      <label for="resetPassword">New password</label>
+      <input id="resetPassword" type="password"
+             autocomplete="new-password" minlength="8">
+      <button id="savePassword" type="button">Save New Password</button>
+    </div>
 
-  <button id="savePassword" type="button">
-    Save New Password
-  </button>
-</div>
-
-<form id="loginForm">
+    <form id="loginForm">
       <label for="email">Email address</label>
       <input id="email" type="email" autocomplete="username" required>
 
       <label for="password">Password</label>
       <input id="password" type="password"
-        autocomplete="current-password" required>
+             autocomplete="current-password" required>
 
       <button id="loginButton" type="submit">Sign in</button>
     </form>
 
-    <p id="message" role="status"></p>
+    <p id="message" role="status">Loading login...</p>
   </main>
 
- 
-<script type="module">
-  import { createClient } from
-    "https://esm.sh/@supabase/supabase-js@2";
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 
-  const message = document.getElementById("message");
-  const form = document.getElementById("loginForm");
-  const button = document.getElementById("loginButton");
-  const forgot = document.getElementById("forgotPassword");
-  const resetSection = document.getElementById("resetSection");
-  const resetPassword = document.getElementById("resetPassword");
-  const savePassword = document.getElementById("savePassword");
-
-  const url = localStorage.getItem("vf_url");
-  const key = localStorage.getItem("vf_key");
-
-  if (!url || !key) {
-    message.textContent = "Workspace connection missing. Open VendorFlow setup first.";
-    forgot.hidden = true;
-    form.hidden = true;
-    throw new Error("Missing workspace connection.");
-  }
-
-  const supabase = createClient(url, key);
-
-  async function checkRecoverySession() {
-    const { data, error } = await supabase.auth.getSession();
-
-    if (error) {
-      message.textContent = error.message;
-      return;
-    }
-
-    const params = new URLSearchParams(window.location.hash.substring(1));
-    const isRecovery = params.get("type") === "recovery";
-
-    if (isRecovery && data.session) {
-      showPasswordForm();
-    }
-  }
-
-  function showPasswordForm() {
-    resetSection.hidden = false;
-    form.hidden = true;
-    forgot.hidden = true;
-    message.textContent = "Enter your new password.";
-  }
-
-  await checkRecoverySession();
-
-  supabase.auth.onAuthStateChange((event) => {
-    if (event === "PASSWORD_RECOVERY") {
-      showPasswordForm();
-    }
-  });
-
-  forgot.addEventListener("click", async (event) => {
-    event.preventDefault();
-
-    const email = document.getElementById("email").value.trim();
-
-    if (!email) {
-      message.textContent = "Enter your email address first.";
-      return;
-    }
-
-    forgot.style.pointerEvents = "none";
-    message.textContent = "Sending recovery email...";
+  <script>
+  (async function () {
+    const message = document.getElementById("message");
+    const form = document.getElementById("loginForm");
+    const button = document.getElementById("loginButton");
+    const forgot = document.getElementById("forgotPassword");
+    const resetSection = document.getElementById("resetSection");
+    const resetPassword = document.getElementById("resetPassword");
+    const savePassword = document.getElementById("savePassword");
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + window.location.pathname
-      });
-
-      if (error) throw error;
-
-      message.textContent = "Recovery email sent. Check your inbox.";
-    } catch (error) {
-      message.textContent = error.message;
-    } finally {
-      forgot.style.pointerEvents = "auto";
-    }
-  });
-
-  savePassword.addEventListener("click", async () => {
-    const password = resetPassword.value;
-
-    if (password.length < 8) {
-      message.textContent = "Password must contain at least 8 characters.";
-      return;
-    }
-
-    savePassword.disabled = true;
-    message.textContent = "Updating password...";
-
-    try {
-      const { error } = await supabase.auth.updateUser({ password });
-
-      if (error) throw error;
-
-      await supabase.auth.signOut();
-
-      history.replaceState(null, "", window.location.pathname);
-
-      resetPassword.value = "";
-      resetSection.hidden = true;
-      form.hidden = false;
-      forgot.hidden = false;
-
-      message.textContent = "Password updated. Sign in with your new password.";
-    } catch (error) {
-      message.textContent = error.message;
-    } finally {
-      savePassword.disabled = false;
-    }
-  });
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    button.disabled = true;
-    message.textContent = "Signing in...";
-
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: document.getElementById("email").value.trim(),
-        password: document.getElementById("password").value
-      });
-
-      if (error) throw error;
-
-      message.textContent = "Checking administrator access...";
-
-      const { data, error: functionError } =
-        await supabase.functions.invoke("unlock");
-
-      if (functionError || !data?.ok) {
-        await supabase.auth.signOut();
-        throw new Error(data?.error || functionError?.message || "Access denied.");
+      if (!window.supabase) {
+        throw new Error("Supabase library failed to load. Check your internet connection and refresh.");
       }
 
-      const { error: refreshError } =
-        await supabase.auth.refreshSession();
+      const url = localStorage.getItem("vf_url");
+      const key = localStorage.getItem("vf_key");
 
-      if (refreshError) throw refreshError;
+      if (!url || !key) {
+        throw new Error("Workspace connection missing. Open VendorFlow setup first.");
+      }
 
-      window.location.replace("./index.html");
+      const supabase = window.supabase.createClient(url, key);
+
+      function showPasswordForm() {
+        resetSection.hidden = false;
+        form.hidden = true;
+        forgot.hidden = true;
+        message.textContent = "Enter your new password.";
+      }
+
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const params = new URLSearchParams(location.hash.substring(1));
+
+      if (params.get("type") === "recovery" && sessionData.session) {
+        showPasswordForm();
+      }
+
+      supabase.auth.onAuthStateChange((event) => {
+        if (event === "PASSWORD_RECOVERY") {
+          showPasswordForm();
+        }
+      });
+
+      forgot.addEventListener("click", async (event) => {
+        event.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+
+        if (!email) {
+          message.textContent = "Enter your email address first.";
+          return;
+        }
+
+        forgot.style.pointerEvents = "none";
+        message.textContent = "Sending recovery email...";
+
+        try {
+          const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: location.origin + location.pathname
+          });
+
+          if (error) throw error;
+
+          message.textContent = "Recovery email sent. Check your inbox.";
+        } catch (error) {
+          message.textContent = error.message;
+        } finally {
+          forgot.style.pointerEvents = "auto";
+        }
+      });
+
+      savePassword.addEventListener("click", async () => {
+        const password = resetPassword.value;
+
+        if (password.length < 8) {
+          message.textContent = "Password must contain at least 8 characters.";
+          return;
+        }
+
+        savePassword.disabled = true;
+        message.textContent = "Updating password...";
+
+        try {
+          const { error } = await supabase.auth.updateUser({ password });
+          if (error) throw error;
+
+          await supabase.auth.signOut();
+          history.replaceState(null, "", location.pathname);
+
+          resetPassword.value = "";
+          resetSection.hidden = true;
+          form.hidden = false;
+          forgot.hidden = false;
+
+          message.textContent = "Password updated. Sign in with your new password.";
+        } catch (error) {
+          message.textContent = error.message;
+        } finally {
+          savePassword.disabled = false;
+        }
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        message.textContent = "Signing in...";
+
+        try {
+          const { error } = await supabase.auth.signInWithPassword({
+            email: document.getElementById("email").value.trim(),
+            password: document.getElementById("password").value
+          });
+
+          if (error) throw error;
+
+          message.textContent = "Checking administrator access...";
+
+          const { data, error: functionError } =
+            await supabase.functions.invoke("unlock");
+
+          if (functionError || !data?.ok) {
+            await supabase.auth.signOut();
+            throw new Error(
+              data?.error || functionError?.message || "Access denied."
+            );
+          }
+
+          const { error: refreshError } =
+            await supabase.auth.refreshSession();
+
+          if (refreshError) throw refreshError;
+
+          location.replace("./index.html");
+        } catch (error) {
+          message.textContent = error.message;
+          button.disabled = false;
+        }
+      });
+
+      message.textContent = "Ready to sign in.";
     } catch (error) {
-      message.textContent = error.message;
-      button.disabled = false;
+      message.textContent = "Login setup error: " + error.message;
+      console.error(error);
     }
-  });
-</script>
-
+  })();
+  </script>
 </body>
 </html>
+
 
 
