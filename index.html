@@ -2,33 +2,27 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b67"><title>VendorFlow 3.1</title><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css"></head>
 <body><header><div><h1>VendorFlow</h1><p>Vendor balance manager</p></div><div class="head-actions"><span id="status" class="status">Not connected</span><button id="logout" class="ghost" hidden>Lock</button></div></header>
 <main><section id="setup" class="panel setup"><div class="brand-mark">VF</div><h2>Connect your workspace</h2><p class="muted">Enter these details once on this phone. VendorFlow will remember the connection.</p>
-<label>Supabase Project URL
-  <input id="url" autocomplete="url"
-    placeholder="https://your-project.supabase.co">
-</label>
-
-<label>Supabase publishable key
-  <textarea id="key" rows="3"
-    placeholder="Paste publishable / anon key"></textarea>
-</label>
-
-<button id="connect" class="primary wide">
-  Continue to Email Login
-</button>
-
-<p id="msg" class="message">
-  Enter your Supabase connection details once. You'll sign in with your email and password next.
-</p>
+<label>Supabase Project URL<input id="url" autocomplete="url" placeholder="https://your-project.supabase.co"></label>
+<label>Supabase publishable key<textarea id="key" rows="3" placeholder="Paste publishable / anon key"></textarea></label>
+<button id="connect" class="primary wide">Continue to Email Login</button>
+<p id="msg" class="message">Enter your Supabase connection details once. You'll sign in with your email and password next.</p>
 </section>
 <div id="app">
-<nav aria-label="Main navigation"><button class="active" data-tab="dashboard">Overview</button><button data-tab="vendors">Vendors</button><button data-tab="invoices">Invoices</button><button data-tab="payments">Payments</button><button data-tab="ledger">Ledger</button></nav>
+<nav aria-label="Main navigation"><button class="active" data-tab="dashboard">Overview</button><button data-tab="vendors">Vendors</button><button data-tab="invoices">Invoices</button><button data-tab="payments">Payments</button><button data-tab="ledger">Ledger</button><button data-tab="staff">Staff</button></nav>
 <section id="dashboard" class="view"><div class="stats"><article><span>Total vendors</span><b id="vc">0</b><small>In your workspace</small></article><article><span>Invoices</span><b id="ic">0</b><small>Recorded invoices</small></article><article><span>Payments</span><b id="pc">0</b><small>Recorded payments</small></article><article class="highlight"><span>Total outstanding</span><b id="due">₹0.00</b><small>Opening balance + invoices − payments</small></article></div>
 <div class="charts"><article class="chart-card"><h3>Monthly activity</h3><p class="muted">Invoice and payment totals for recent months</p><div id="activityChart" class="bar-chart"></div><div class="legend"><span><i class="invoice-dot"></i> Invoices</span><span><i class="payment-dot"></i> Payments</span></div></article><article class="chart-card"><h3>Top outstanding vendors</h3><p class="muted">Vendors with the largest balances</p><div id="vendorChart"></div></article></div><p class="sync-note">✓ Changes sync through the cloud when this phone is online.</p></section>
 <section id="vendors" class="view" hidden><div class="section-heading"><h2>Vendors</h2><button onclick="add('vendors')" class="primary">＋ Add vendor</button></div><div id="vendorsList"></div></section>
 <section id="invoices" class="view" hidden><div class="section-heading"><h2>Invoices</h2><button onclick="add('invoices')" class="primary">＋ Add invoice</button></div><div id="invoicesList"></div></section>
 <section id="payments" class="view" hidden><div class="section-heading"><h2>Payments</h2><button onclick="add('payments')" class="primary">＋ Add payment</button></div><div id="paymentsList"></div></section>
 <section id="ledger" class="view" hidden><h2>Vendor balance</h2><label>Select vendor<select id="lv"></select></label><div id="ledgerList"></div></section>
-</div>
-</main>
+<section id="staff" class="view" hidden>
+  <div class="section-heading"><div><h2>Staff Management</h2><p class="muted">Private staff records · owner access only</p></div><button id="addStaff" class="primary">＋ Add staff</button></div>
+  <div class="staff-tabs" role="group" aria-label="Staff sections"><button class="active" data-staff-tab="directory">Directory</button><button data-staff-tab="attendance">Attendance</button><button data-staff-tab="leaves">Leave tracker</button><button data-staff-tab="payroll">Payroll</button></div>
+  <section id="staff-directory" class="staff-pane"><div id="staffDirectoryList"></div></section>
+  <section id="staff-attendance" class="staff-pane" hidden><div class="section-heading"><h3>Manual attendance</h3><button id="markAttendance" class="primary">＋ Mark attendance</button></div><label>Attendance date<input id="attendanceDate" type="date"></label><div id="attendanceList"></div></section>
+  <section id="staff-leaves" class="staff-pane" hidden><div class="section-heading"><h3>Leave requests and records</h3><button id="addLeave" class="primary">＋ Record leave</button></div><div id="leaveList"></div></section>
+  <section id="staff-payroll" class="staff-pane" hidden><div class="section-heading"><h3>Salary &amp; payroll</h3><button id="createPayroll" class="primary" disabled>Payroll setup in progress</button></div><p class="muted">Payroll calculations are being completed against your paid-leave carry-forward and daily-wage rules. This section is read-only for now, so no incorrect salary totals can be created.</p><div id="payrollList"></div></section>
+</section>
+</div></main>
 <dialog id="dlg"><form id="form"><h2 id="dt"></h2><div id="fields"></div><div class="actions"><button type="button" id="cancel" class="secondary">Cancel</button><button class="primary">Save record</button></div></form></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./app.js"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./app.js"></script><script src="./staff.js"></script></body></html>
