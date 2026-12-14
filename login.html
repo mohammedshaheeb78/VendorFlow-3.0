@@ -52,9 +52,26 @@
 <body>
   <main class="panel">
     <h1>VendorFlow</h1>
-    <p>Sign in with your email and password.</p>
+   <p>Sign in with your email and password.</p>
 
-    <form id="loginForm">
+<p>
+  <a href="#" id="forgotPassword"
+     style="color:#2563eb;text-decoration:none;">
+    Forgot Password?
+  </a>
+</p>
+
+<div id="resetSection" hidden>
+  <label for="resetPassword">New password</label>
+  <input id="resetPassword" type="password"
+         autocomplete="new-password" minlength="8">
+
+  <button id="savePassword" type="button">
+    Save New Password
+  </button>
+</div>
+
+<form id="loginForm">
       <label for="email">Email address</label>
       <input id="email" type="email" autocomplete="username" required>
 
