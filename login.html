@@ -86,63 +86,139 @@
   </main>
 
   <script type="module">
-    import { createClient } from
-      "https://esm.sh/@supabase/supabase-js@2";
+  import { createClient } from
+    "https://esm.sh/@supabase/supabase-js@2";
 
-    const message = document.getElementById("message");
-    const form = document.getElementById("loginForm");
-    const button = document.getElementById("loginButton");
+  const message = document.getElementById("message");
+  const form = document.getElementById("loginForm");
+  const button = document.getElementById("loginButton");
+  const forgot = document.getElementById("forgotPassword");
+  const resetSection = document.getElementById("resetSection");
+  const resetPassword = document.getElementById("resetPassword");
+  const savePassword = document.getElementById("savePassword");
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      button.disabled = true;
-      message.textContent = "Signing in...";
+  const url = localStorage.getItem("vf_url");
+  const key = localStorage.getItem("vf_key");
 
-      try {
-        const url = localStorage.getItem("vf_url");
-        const key = localStorage.getItem("vf_key");
+  let supabase = null;
+  let recoveryMode = false;
 
-        if (!url || !key) {
-          throw new Error(
-            "Supabase connection details are missing. Open VendorFlow once and check its saved connection."
-          );
-        }
+  if (url && key) {
+    supabase = createClient(url, key);
 
-        const supabase = createClient(url, key);
-
-        const { error: loginError } =
-          await supabase.auth.signInWithPassword({
-            email: document.getElementById("email").value.trim(),
-            password: document.getElementById("password").value
-          });
-
-        if (loginError) throw loginError;
-
-        message.textContent = "Checking administrator access...";
-
-        const { data, error } =
-          await supabase.functions.invoke("unlock");
-
-        if (error || !data?.ok) {
-          await supabase.auth.signOut();
-          throw new Error(
-            data?.error || error?.message || "Access denied."
-          );
-        }
-
-        const { error: refreshError } =
-          await supabase.auth.refreshSession();
-
-        if (refreshError) throw refreshError;
-
-        window.location.replace("./index.html");
-
-      } catch (error) {
-        message.textContent = error.message;
-        button.disabled = false;
+    supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        recoveryMode = true;
+        resetSection.hidden = false;
+        form.hidden = true;
+        forgot.hidden = true;
+        message.textContent = "Enter your new password.";
       }
     });
-  </script>
+  }
+
+  forgot.addEventListener("click", async (event) => {
+    event.preventDefault();
+
+    if (!supabase) {
+      message.textContent = "Workspace connection is missing. Open VendorFlow setup first.";
+      return;
+    }
+
+    const email = document.getElementById("email").value.trim();
+
+    if (!email) {
+      message.textContent = "Enter your email address first.";
+      return;
+    }
+
+    message.textContent = "Sending password recovery email...";
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname
+    });
+
+    message.textContent = error
+      ? error.message
+      : "Recovery email sent. Open the link in that email on this browser.";
+  });
+
+  savePassword.addEventListener("click", async () => {
+    if (!supabase || !recoveryMode) {
+      message.textContent = "Please open a valid password recovery link first.";
+      return;
+    }
+
+    const password = resetPassword.value;
+
+    if (password.length < 8) {
+      message.textContent = "Your password must be at least 8 characters.";
+      return;
+    }
+
+    savePassword.disabled = true;
+    message.textContent = "Updating password...";
+
+    const { error } = await supabase.auth.updateUser({ password });
+
+    if (error) {
+      message.textContent = error.message;
+      savePassword.disabled = false;
+      return;
+    }
+
+    await supabase.auth.signOut();
+    message.textContent = "Password updated. You can now sign in with your new password.";
+    resetSection.hidden = true;
+    form.hidden = false;
+    forgot.hidden = false;
+    recoveryMode = false;
+    savePassword.disabled = false;
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!supabase) {
+      message.textContent = "Workspace connection details are missing. Open VendorFlow setup first.";
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Signing in...";
+
+    try {
+      const { error: loginError } =
+        await supabase.auth.signInWithPassword({
+          email: document.getElementById("email").value.trim(),
+          password: document.getElementById("password").value
+        });
+
+      if (loginError) throw loginError;
+
+      message.textContent = "Checking administrator access...";
+
+      const { data, error } =
+        await supabase.functions.invoke("unlock");
+
+      if (error || !data?.ok) {
+        await supabase.auth.signOut();
+        throw new Error(data?.error || error?.message || "Access denied.");
+      }
+
+      const { error: refreshError } =
+        await supabase.auth.refreshSession();
+
+      if (refreshError) throw refreshError;
+
+      window.location.replace("./index.html");
+
+    } catch (error) {
+      message.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+</script>
 </body>
 </html>
 
