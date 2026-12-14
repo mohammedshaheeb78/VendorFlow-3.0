@@ -88,7 +88,7 @@ if(!url||!key){
  localStorage.setItem('vf_key',key);
  window.location.href='./login.html';
 };
-$('refresh').onclick=()=>load();
+// Refresh button is not present in index.html; avoid binding a missing element.
 $('logout').onclick=async()=>{
  if(!confirm('Sign out of VendorFlow on this phone?'))return;
  if(db)await db.auth.signOut();
