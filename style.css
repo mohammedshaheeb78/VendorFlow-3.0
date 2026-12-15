@@ -341,3 +341,15 @@ dialog .actions{background:#ffffffed;border-top-color:#e8edf7}
 .ledger-closing .ledger-card-icon{color:#7954d6}
 .ledger-formula{margin:14px 2px 0;padding:11px 13px;border-radius:12px;background:#f5f8fc;color:#718398;font-size:12px;text-align:center}
 @media(max-width:420px){.ledger-balance-grid{gap:9px}.ledger-balance-card{min-height:137px;padding:13px;border-radius:15px}.ledger-balance-card strong{font-size:19px}.ledger-summary-head{padding:16px}.ledger-summary-head h3{font-size:19px}}
+
+
+/* Staff payroll workspace */
+.payroll-period{margin:13px 0 18px;padding:15px 17px;border:1px solid #e2e8f6;border-radius:16px;background:linear-gradient(120deg,#eef4ff,#f5f0ff 58%,#eaf9f4)}
+.payroll-period label{margin:0;max-width:260px}
+.payroll-period input{min-height:45px}
+.payroll-period p{margin:9px 0 0;font-size:13px;line-height:1.5}
+.payroll-record{border-left-color:#c58a2c}
+.payroll-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
+.payroll-summary span{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px;border-radius:11px;background:linear-gradient(145deg,#f4f6ff,#edf8f7);color:#71809b;font-size:11px}
+.payroll-summary b{color:#263d65;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:650px){.payroll-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.payroll-period{padding:13px}.payroll-period label{max-width:none}}

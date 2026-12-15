@@ -48,8 +48,65 @@
  function renderLeaves(){$('leaveList').innerHTML=leaves.length?leaves.map(l=>'<article class="record"><b>'+esc(staffName(l.staff_id))+'</b><small>'+l.start_date+' to '+l.end_date+' · '+l.total_calendar_days+' calendar day(s) · '+esc(l.status)+'</small>'+(l.reason?'<small>'+esc(l.reason)+'</small>':'')+'<div class="rowactions">'+(l.status==='pending'?'<button class="secondary" data-leave-status="approved" data-id="'+l.id+'">Approve</button><button class="danger" data-leave-status="rejected" data-id="'+l.id+'">Reject</button>':'')+'</div></article>').join(''):'<p class="muted">No leave records yet.</p>';}
  $('addLeave').onclick=()=>{if(!staff.length)return notify('Add staff first.');dialog('Record leave',select('staff_id','Staff',staff.map(s=>[s.id,s.full_name]))+input('start_date','First leave date','date',today())+input('end_date','Last leave date','date',today())+'<label>Reason (optional)<textarea name="reason" rows="2"></textarea></label>',async v=>{if(v.end_date<v.start_date)throw Error('End date must be on or after start date.');const {error}=await db.from('staff_leaves').insert({...v,status:'pending'});if(error)throw error;});};
  $('leaveList').addEventListener('click',async e=>{const b=e.target.closest('[data-leave-status]');if(!b)return;const {error}=await db.from('staff_leaves').update({status:b.dataset.leaveStatus}).eq('id',b.dataset.id);if(error)notify(error.message);else await window.loadStaffData();});
- function renderPayroll(){$('payrollList').innerHTML=payroll.length?payroll.map(p=>'<article class="record"><b>'+esc(staffName(p.staff_id))+' · '+money(p.net_amount)+'</b><small>'+p.period_start+' to '+p.period_end+' · '+esc(p.status)+'</small><small>Saved payroll snapshot · payment entry is not enabled yet.</small></article>').join(''):'<p class="muted">No payroll prepared yet. Payroll remains disabled until the agreed salary rules are fully implemented and tested.</p>';}
- // Payroll creation, approval, and payment actions intentionally remain unavailable
- // until the date-specific paid-leave accrual and daily-wage rules are implemented.
+ function previousMonth(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+ function monthDates(ym){const [y,m]=ym.split('-').map(Number);const start=ym+'-01',end=new Date(y,m,0).getDate();return {start,end:ym+'-'+String(end).padStart(2,'0'),days:end,year:y,month:m};}
+ function addDays(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+ function earnedLeave(joinDate,throughDate){let total=0;let cursor=joinDate.slice(0,7);const last=throughDate.slice(0,7);while(cursor<=last){const [y,m]=cursor.split('-').map(Number),days=new Date(y,m,0).getDate(),from=cursor===joinDate.slice(0,7)?Number(joinDate.slice(8,10)):1,to=cursor===last?Number(throughDate.slice(8,10)):days;total+=Math.max(0,to-from+1)*2/days;const next=new Date(y,m,1);cursor=next.getFullYear()+'-'+String(next.getMonth()+1).padStart(2,'0');}return total;}
+ function leaveAllocation(person,throughDate){
+  const days=new Set();leaves.filter(l=>l.staff_id===person.id&&l.status==='approved').forEach(l=>{let d=l.start_date<person.joining_date?person.joining_date:l.start_date;const end=l.end_date>throughDate?throughDate:l.end_date;for(;d<=end;d=addDays(d,1))days.add(d);});
+  const result=new Map();let used=0;
+  [...days].sort().forEach(d=>{const available=Math.max(0,earnedLeave(person.joining_date,d)-used);const paid=Math.min(1,available);used+=paid;result.set(d,{paid,unpaid:1-paid});});
+  return result;
+ }
+ const round2=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
+ async function preparePayroll(){
+  const ym=$('payrollMonth').value;if(!/^\d{4}-\d{2}$/.test(ym))return notify('Choose a valid payroll month.');
+  const period=monthDates(ym);if(period.end>=ymNow())return notify('Payroll can be prepared only after the selected month has ended, so all attendance can be reviewed.');
+  const people=staff.filter(s=>s.is_active&&s.joining_date<=period.end);if(!people.length)return notify('No active staff joined by the end of this month.');
+  const saved=[];
+  for(const person of people){
+   const existing=payroll.find(p=>p.staff_id===person.id&&p.period_start===period.start&&p.period_end===period.end);
+   if(existing&&existing.status!=='draft')continue;
+   const attendanceByDate=new Map(attendance.filter(a=>a.staff_id===person.id&&a.attendance_date>=period.start&&a.attendance_date<=period.end).map(a=>[a.attendance_date,a.status]));
+   const leaveByDate=leaveAllocation(person,period.end);
+   const first=person.joining_date>period.start?person.joining_date:period.start;
+   const eligibleDays=Math.max(0,Math.round((new Date(period.end+'T12:00:00')-new Date(first+'T12:00:00'))/86400000)+1);
+   let absentDays=0,halfDays=0,unpaidStatusDays=0,paidLeaveDays=0,unpaidLeaveDays=0,payableDays=0;
+   for(let d=first;d<=period.end;d=addDays(d,1)){
+    const leave=leaveByDate.get(d),status=attendanceByDate.get(d);
+    if(leave){paidLeaveDays+=leave.paid;unpaidLeaveDays+=leave.unpaid;payableDays+=leave.paid;continue;}
+    if(status==='present')payableDays+=1;
+    else if(status==='half_day'){halfDays+=.5;payableDays+=.5;}
+    else if(status==='absent'){absentDays+=1;}
+    else if(status==='unpaid_leave'||status==='paid_leave'){unpaidStatusDays+=1;unpaidLeaveDays+=1;}
+   }
+   const rate=Number(person.salary_amount),monthlyBase=person.salary_type==='monthly'?rate*eligibleDays/period.days:0;
+   const deductionDays=absentDays+halfDays+unpaidStatusDays+unpaidLeaveDays;
+   const gross=person.salary_type==='monthly'?Math.max(0,monthlyBase-(rate/period.days)*deductionDays):rate*payableDays;
+   const snapshot={version:1,method:person.salary_type,month_days:period.days,eligible_days:eligibleDays,base_amount:round2(monthlyBase),absent_days:absentDays,half_day_deduction_days:halfDays,unpaid_attendance_days:unpaidStatusDays,paid_leave_days:round2(paidLeaveDays),unpaid_leave_days:round2(unpaidLeaveDays),payable_days:round2(payableDays),allowances:0,advance_recovery:0,other_deductions:0,paid_leave_policy:'2 days per calendar month, accrued daily from joining date; unlimited carry-forward',rounding:'Amounts rounded to 2 decimal places'};
+   const row={staff_id:person.id,period_start:period.start,period_end:period.end,salary_type_snapshot:person.salary_type,salary_amount_snapshot:rate,paid_leave_days:round2(paidLeaveDays),unpaid_leave_days:round2(unpaidLeaveDays),payable_days:round2(payableDays),gross_amount:round2(gross),other_deductions:0,net_amount:round2(gross),calculation_snapshot:snapshot,status:'draft'};
+   const q=existing?db.from('payroll').update(row).eq('id',existing.id):db.from('payroll').insert(row);
+   const {error}=await q;if(error)throw error;saved.push(person.full_name);
+  }
+  await window.loadStaffData();
+  notify(saved.length?'Draft payroll prepared for '+saved.length+' staff member(s). Review each calculation before approval.':'No new drafts created; this month may already be approved.');
+ }
+ function ymNow(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+ function renderPayroll(){
+  if(!$('payrollMonth').value)$('payrollMonth').value=previousMonth();
+  $('payrollList').innerHTML=payroll.length?payroll.slice().sort((a,b)=>b.period_start.localeCompare(a.period_start)).map(p=>{
+   const snap=p.calculation_snapshot||{},paid=payments.filter(x=>x.payroll_id===p.id).reduce((n,x)=>n+Number(x.amount),0),balance=Math.max(0,Number(p.net_amount)-paid);
+   return '<article class="record payroll-record"><div class="staff-record-top"><b>'+esc(staffName(p.staff_id))+' · '+money(p.net_amount)+'</b><span class="staff-state '+(p.status==='approved'?'active':'inactive')+'">'+esc(p.status)+'</span></div><small>'+p.period_start+' to '+p.period_end+' · '+(p.salary_type_snapshot==='monthly'?'Monthly salary':'Daily wage')+'</small><div class="payroll-summary"><span>Paid leave <b>'+Number(p.paid_leave_days||0).toFixed(2)+'</b></span><span>Unpaid leave <b>'+Number(p.unpaid_leave_days||0).toFixed(2)+'</b></span><span>Payable days <b>'+Number(p.payable_days||0).toFixed(2)+'</b></span><span>Paid <b>'+money(paid)+'</b></span><span>Balance <b>'+money(balance)+'</b></span></div><small>Gross '+money(p.gross_amount)+' · Allowances '+money(snap.allowances||0)+' · Deductions '+money(p.other_deductions||0)+'</small><div class="rowactions">'+(p.status==='draft'?'<button class="secondary" data-adjust-payroll="'+p.id+'">Adjust</button><button class="primary" data-approve-payroll="'+p.id+'">Review &amp; approve</button>':'')+(p.status==='approved'&&balance>.009?'<button class="primary" data-pay-payroll="'+p.id+'">Record payment</button>':'')+'</div></article>';
+  }).join(''):'<p class="empty-state">No payroll prepared yet. Choose a completed month and prepare draft calculations.</p>';
+ }
+ function payrollDetail(p){const s=p.calculation_snapshot||{};return 'Base '+money(s.base_amount||p.gross_amount)+' · Absent '+(s.absent_days||0)+' day(s) · Half-day '+(s.half_day_deduction_days||0)+' day(s) · Approved leave paid '+Number(p.paid_leave_days||0).toFixed(2)+' day(s) · Unpaid leave '+Number(p.unpaid_leave_days||0).toFixed(2)+' day(s).';}
+ $('createPayroll').disabled=false;$('createPayroll').textContent='Prepare payroll';$('createPayroll').onclick=()=>preparePayroll().catch(e=>notify('Could not prepare payroll: '+e.message));
+ $('payrollList').addEventListener('click',async e=>{
+  const adjust=e.target.closest('[data-adjust-payroll]'),approve=e.target.closest('[data-approve-payroll]'),pay=e.target.closest('[data-pay-payroll]');
+  if(adjust){const p=payroll.find(x=>x.id===adjust.dataset.adjustPayroll);if(!p||p.status!=='draft')return;const snap=p.calculation_snapshot||{};dialog('Adjust draft · '+staffName(p.staff_id),input('allowances','Allowances','number',snap.allowances||0,'min="0" step="0.01"')+input('advance_recovery','Advance recovery','number',snap.advance_recovery||0,'min="0" step="0.01"')+input('other_deductions','Other deductions','number',snap.other_deductions||0,'min="0" step="0.01"')+'<p class="muted">'+esc(payrollDetail(p))+'</p>',async v=>{const a=Number(v.allowances),r=Number(v.advance_recovery),o=Number(v.other_deductions);if([a,r,o].some(x=>!Number.isFinite(x)||x<0))throw Error('Amounts must be zero or greater.');const next={...snap,allowances:a,advance_recovery:r,other_deductions:o};const net=round2(Math.max(0,Number(p.gross_amount)+a-r-o));const {error}=await db.from('payroll').update({other_deductions:round2(r+o),net_amount:net,calculation_snapshot:next}).eq('id',p.id).eq('status','draft');if(error)throw error;});}
+  if(approve){const p=payroll.find(x=>x.id===approve.dataset.approvePayroll);if(!p||p.status!=='draft')return;if(!confirm('Approve payroll for '+staffName(p.staff_id)+'?\n'+payrollDetail(p)+'\nNet salary: '+money(p.net_amount)+'. Approved payroll will be locked as a saved snapshot.'))return;const {error}=await db.from('payroll').update({status:'approved',approved_at:new Date().toISOString()}).eq('id',p.id).eq('status','draft');if(error)notify(error.message);else await window.loadStaffData();}
+  if(pay){const p=payroll.find(x=>x.id===pay.dataset.payPayroll);if(!p||p.status!=='approved')return;const paid=payments.filter(x=>x.payroll_id===p.id).reduce((n,x)=>n+Number(x.amount),0),balance=round2(Number(p.net_amount)-paid);if(balance<=0)return;dialog('Record salary payment · '+staffName(p.staff_id),input('payment_date','Payment date','date',today())+input('amount','Amount','number',balance,'min="0.01" max="'+balance+'" step="0.01"')+select('payment_method','Payment method',[['bank','Bank transfer'],['upi','UPI'],['cash','Cash'],['cheque','Cheque']], 'bank')+'<label>Reference (optional)<input name="reference" value=""></label><label>Note (optional)<textarea name="note" rows="2"></textarea></label>',async v=>{const amount=Number(v.amount);if(!Number.isFinite(amount)||amount<=0||amount>balance+.001)throw Error('Payment must be greater than zero and cannot exceed the remaining balance.');const {error}=await db.from('salary_payments').insert({payroll_id:p.id,staff_id:p.staff_id,payment_date:v.payment_date,amount:round2(amount),payment_method:v.payment_method,reference:v.reference||null,note:v.note||null});if(error)throw error;});}
+ });
+
 
 })();
