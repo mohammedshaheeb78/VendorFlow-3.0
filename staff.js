@@ -5,7 +5,7 @@
  let staff=[],attendance=[],leaves=[],payroll=[],payments=[],activePane='directory';
  const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
  const notify=m=>alert(m);
- function pane(name){activePane=name;document.querySelectorAll('[data-staff-tab]').forEach(b=>b.classList.toggle('active',b.dataset.staffTab===name));document.querySelectorAll('.staff-pane').forEach(s=>s.hidden=s.id!=='staff-'+name);if(name==='attendance')renderAttendance();if(name==='leaves')renderLeaves();if(name==='payroll')renderPayroll();}
+ function pane(name){activePane=name;document.querySelectorAll('[data-staff-tab]').forEach(b=>b.classList.toggle('active',b.dataset.staffTab===name));document.querySelectorAll('.staff-pane').forEach(s=>s.hidden=s.id!=='staff-'+name);if(name==='attendance')renderAttendance();if(name==='leaves')renderLeaves();if(name==='payroll'){renderPayroll();renderExtraCompensation();}}
  document.querySelectorAll('[data-staff-tab]').forEach(b=>b.addEventListener('click',()=>pane(b.dataset.staffTab)));
  async function fetchRows(table,order='created_at'){const {data,error}=await db.from(table).select('*').order(order,{ascending:false});if(error)throw error;return data||[];}
  window.loadStaffData=async function(){if(!db)return;try{[staff,attendance,leaves,payroll,payments]=await Promise.all([fetchRows('staff','created_at'),fetchRows('attendance','attendance_date'),fetchRows('staff_leaves','start_date'),fetchRows('payroll','period_start'),fetchRows('salary_payments','payment_date')]);renderDirectory();renderStaffOverview();if(activePane==='attendance')renderAttendance();if(activePane==='leaves')renderLeaves();if(activePane==='payroll')renderPayroll();}catch(e){console.error('Staff data load:',e);notify('Could not load Staff Management: '+e.message);}};
@@ -139,7 +139,7 @@
   host.innerHTML='<h4>Cash advances outstanding</h4>'+
    (cashAdvances.filter(a=>outstandingAdvance(a)>.009).map(a=>{
     const repaid=round2(Number(a.amount)-outstandingAdvance(a));
-    return '<article class="record"><b>'+esc(staffName(a.staff_id))+' · '+money(outstandingAdvance(a))+' outstanding</b><small>Advance '+money(a.amount)+' · '+esc(a.advance_date)+(a.note?' · '+esc(a.note):'')+'</small><div class="rowactions"><button class="secondary" data-edit-cash-advance="'+a.id+'">Edit</button>'+(repaid<=.009?'<button class="danger" data-delete-cash-advance="'+a.id+'">Delete</button>':'<span class="muted">Repayment recorded · deletion disabled</span>')+'</div></article>';
+    return '<article class="record"><b>'+esc(staffName(a.staff_id))+' · '+money(outstandingAdvance(a))+' outstanding</b><small>Advance '+money(a.amount)+' · '+esc(a.advance_date)+(a.note?' · '+esc(a.note):'')+'</small><div class="rowactions"><button class="secondary" data-edit-cash-advance="'+a.id+'">Edit</button>'+(repaid<=.009?'<button type="button" class="danger" data-delete-cash-advance="'+a.id+'">Delete</button>':'<span class="muted">Repayment recorded · deletion disabled</span>')+'</div></article>';
    }).join('')||'<p class="muted">No outstanding cash advances.</p>')+
    '<h4>Salary instalments recorded</h4>'+
    (salaryPayouts.slice().sort((a,b)=>b.payment_date.localeCompare(a.payment_date)).map(p=>'<article class="record"><b>'+esc(staffName(p.staff_id))+' · '+money(p.amount)+'</b><small>'+esc(p.payment_date)+' · Salary month '+esc(p.salary_month)+(p.payment_method?' · '+esc(p.payment_method):'')+'</small><div class="rowactions"><button class="secondary" data-edit-salary-payout="'+p.id+'">Edit</button><button class="danger" data-delete-salary-payout="'+p.id+'">Delete</button></div></article>').join('')||'<p class="muted">No salary instalments recorded yet.</p>');
@@ -166,7 +166,7 @@
    const a=cashAdvances.find(x=>x.id===deleteAdvance.dataset.deleteCashAdvance);if(!a)return;
    const repaid=round2(Number(a.amount)-outstandingAdvance(a));if(repaid>.009)return notify('This advance has repayments recorded, so it cannot be deleted. Edit the details instead.');
    if(!confirm('Delete this cash advance of '+money(a.amount)+' for '+staffName(a.staff_id)+'? This cannot be undone.'))return;
-   const {error}=await db.from('staff_cash_advances').delete().eq('id',a.id);if(error)notify(error.message);else await window.loadStaffData();
+   try{const {data,error}=await db.from('staff_cash_advances').delete().eq('id',a.id).select('id');if(error)throw error;if(!data?.length)throw Error('No row was deleted. Check that you are signed in with the owner account and have access to staff records.');await window.loadStaffData();}catch(err){console.error('Delete cash advance failed:',err);notify('Could not delete cash advance: '+err.message);}
   }
   if(editPayout){
    const p=salaryPayouts.find(x=>x.id===editPayout.dataset.editSalaryPayout);if(!p)return;
@@ -178,7 +178,7 @@
   if(deletePayout){
    const p=salaryPayouts.find(x=>x.id===deletePayout.dataset.deleteSalaryPayout);if(!p)return;
    if(!confirm('Delete this salary instalment of '+money(p.amount)+' for '+staffName(p.staff_id)+'? The recorded salary-paid total will decrease.'))return;
-   const {error}=await db.from('staff_salary_payouts').delete().eq('id',p.id);if(error)notify(error.message);else await window.loadStaffData();
+   try{const {data,error}=await db.from('staff_salary_payouts').delete().eq('id',p.id).select('id');if(error)throw error;if(!data?.length)throw Error('No row was deleted. Check that you are signed in with the owner account and have access to staff records.');await window.loadStaffData();}catch(err){console.error('Delete salary instalment failed:',err);notify('Could not delete salary instalment: '+err.message);}
   }
  });
  $('recordCashAdvance').onclick=()=>{
