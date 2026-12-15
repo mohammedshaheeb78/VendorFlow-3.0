@@ -159,7 +159,7 @@ restore();
    const original=record&&current===record.translated?record.original:current;
    const trimmed=original.trim();
    const translated=language==="ta"?(translations[trimmed]||trimmed):original;
-   if(language==="ta"&&translations[trimmed]){originals.set(node,{original,translated:original.replace(trimmed,translated)});node.nodeValue=original.replace(trimmed,translated);}
+   if(language==="ta"&&translations[trimmed]){const nextText=original.replace(trimmed,translated);originals.set(node,{original,translated:nextText});if(current!==nextText)node.nodeValue=nextText;}
    else if(language==="en"&&record&&current===record.translated){node.nodeValue=record.original;originals.delete(node);}
   }else if(node.nodeType===Node.ELEMENT_NODE){
    for(const attr of ["placeholder","aria-label","title"]){const value=node.getAttribute(attr);if(!value)continue;const map=attrTranslations[attr]||{};if(language==="ta"&&map[value]){if(!node.hasAttribute("data-en-"+attr))node.setAttribute("data-en-"+attr,value);node.setAttribute(attr,map[value]);}else if(language==="en"&&node.hasAttribute("data-en-"+attr)){node.setAttribute(attr,node.getAttribute("data-en-"+attr));node.removeAttribute("data-en-"+attr);}}
