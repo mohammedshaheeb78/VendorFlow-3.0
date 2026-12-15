@@ -47,8 +47,31 @@
       font-weight: bold;
     }
     button:disabled { opacity: .6; }
-    #passkeyButton { background: #0f766e; }
+    #passkeyButton {
+      display: block;
+      margin: 8px 0 18px;
+      padding: 18px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      box-shadow: 0 5px 14px #0f766e2b;
+      font-size: 18px;
+    }
     #passkeyButton[hidden] { display: none; }
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 4px 0 12px;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .or-divider::before, .or-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #e2e8f0;
+    }
     #message { margin-top: 16px; overflow-wrap: anywhere; }
     a { color: #2563eb; text-decoration: none; }
   </style>
@@ -56,7 +79,7 @@
 <body>
   <main class="panel">
     <h1>VendorFlow</h1>
-    <p>Sign in with your email and password.</p>
+    <p>Choose the quickest secure way to access your workspace.</p>
 
     <p><a href="#" id="forgotPassword">Forgot Password?</a></p>
 
@@ -68,6 +91,8 @@
     </div>
 
     <form id="loginForm">
+      <button id="passkeyButton" type="button" hidden>Sign in with fingerprint / passkey</button>
+      <div class="or-divider" id="passwordDivider">OR USE PASSWORD</div>
       <label for="email">Email address</label>
       <input id="email" type="email" autocomplete="username" required>
 
@@ -75,8 +100,7 @@
       <input id="password" type="password"
              autocomplete="current-password" required>
 
-      <button id="loginButton" type="submit">Sign in</button>
-      <button id="passkeyButton" type="button" hidden>Use passkey (fingerprint / face / screen lock)</button>
+      <button id="loginButton" type="submit">Sign in with password</button>
     </form>
 
     <p id="message" role="status">Loading login...</p>
@@ -116,6 +140,8 @@
       if (window.isSecureContext && window.PublicKeyCredential &&
           typeof supabase.auth.signInWithPasskey === "function") {
         passkeyButton.hidden = false;
+      } else {
+        document.getElementById("passwordDivider").hidden = true;
       }
 
       async function unlockAndContinue(offerPasskeySetup) {
