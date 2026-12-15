@@ -13,7 +13,7 @@ function dateLabel(s){if(!s)return '';const [y,m,d]=s.split('-').map(Number);ret
 function renderVendorDues(){
  const host=$('vendorDuesList');if(!host)return;
  const today=localDateKey(),cutoff=new Date();cutoff.setDate(cutoff.getDate()+7);const limit=localDateKey(cutoff);
- const items=data.vendors.map(v=>({...v,_dueKey:String(v.due_date||'').slice(0,10),_balance:bal(v)})).filter(v=>/^\\d{4}-\\d{2}-\\d{2}$/.test(v._dueKey)&&v._dueKey<=limit&&Number.isFinite(v._balance)&&v._balance>0).sort((a,b)=>a._dueKey.localeCompare(b._dueKey));
+ const items=data.vendors.map(v=>({...v,_dueKey:String(v.due_date||'').slice(0,10),_balance:bal(v)})).filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v._dueKey)&&v._dueKey<=limit&&Number.isFinite(v._balance)&&v._balance>0).sort((a,b)=>a._dueKey.localeCompare(b._dueKey));
  if(!items.length){host.innerHTML='<p class="vendor-dues-empty">No outstanding vendor dues due in the next 7 days.</p>';return}
  host.innerHTML=items.map(v=>{const overdue=v._dueKey<today;const dueToday=v._dueKey===today;const status=overdue?'Overdue':dueToday?'Due today':'Due soon';const cls=overdue?'overdue':dueToday?'due-today':'due-soon';return '<article class="vendor-due-row"><div class="vendor-due-main"><strong>'+esc(v.name)+'</strong><span>Due '+esc(dateLabel(v._dueKey))+'</span></div><div class="vendor-due-side"><b>'+cash(v._balance)+'</b><span class="vendor-due-status '+cls+'">'+status+'</span></div></article>'}).join('');
 }
