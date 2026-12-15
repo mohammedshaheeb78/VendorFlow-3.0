@@ -79,6 +79,7 @@
     <p id="message" role="status">Loading login...</p>
   </main>
 
+  <script src="./config.js?v=20261215-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 
   <script>
@@ -96,8 +97,9 @@
         throw new Error("Supabase library failed to load. Check your internet connection and refresh.");
       }
 
-      const url = localStorage.getItem("vf_url");
-      const key = localStorage.getItem("vf_key");
+      const config = window.VENDORFLOW_CONFIG || {};
+      const url = config.supabaseUrl || localStorage.getItem("vf_url");
+      const key = config.supabaseKey || localStorage.getItem("vf_key");
 
       if (!url || !key) {
         throw new Error("Workspace connection missing. Open VendorFlow setup first.");

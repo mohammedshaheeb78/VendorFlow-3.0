@@ -110,6 +110,6 @@ $('logout').onclick=async()=>{
  if(db)await db.auth.signOut();
 window.location.replace('./login.html');
 };
-async function restore(){const url=localStorage.getItem('vf_url'),key=localStorage.getItem('vf_key');if(url&&key){$('url').value=url;$('key').value=key;try{await startClient(url,key,null)}catch(e){showSetup('Please unlock this phone again: '+e.message)}}}
+async function restore(){const config=window.VENDORFLOW_CONFIG||{};const url=config.supabaseUrl||localStorage.getItem('vf_url');const key=config.supabaseKey||localStorage.getItem('vf_key');if(url&&key){$('url').value=url;$('key').value=key;try{await startClient(url,key)}catch(e){showSetup('Could not connect to your workspace: '+e.message)}}else{showSetup('Workspace configuration is missing. Please contact the app owner.')}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 restore();
