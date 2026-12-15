@@ -355,3 +355,31 @@ dialog .actions{background:#ffffffed;border-top-color:#e8edf7}
 @media(max-width:650px){.payroll-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.payroll-period{padding:13px}.payroll-period label{max-width:none}}
 
 .payroll-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.payroll-actions button{flex:1 1 190px}#advancePayoutSummary{margin:16px 0}#advancePayoutSummary h4{margin:16px 0 8px}
+
+
+/* Smooth, lightweight workspace transitions */
+@keyframes vfViewEnter{
+ from{opacity:0;transform:translateY(9px) scale(.997)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes vfCardEnter{
+ from{opacity:0;transform:translateY(7px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes vfDialogEnter{
+ from{opacity:0;transform:translateY(12px) scale(.985)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+.view:not([hidden]){animation:vfViewEnter .28s cubic-bezier(.2,.7,.25,1) both}
+.staff-pane:not([hidden]){animation:vfViewEnter .22s ease-out both}
+nav button{transition:background .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease}
+nav button:active{transform:scale(.97)}
+.record{animation:vfCardEnter .24s ease-out both}
+dialog[open]{animation:vfDialogEnter .22s cubic-bezier(.2,.7,.25,1) both}
+dialog::backdrop{animation:vfBackdropEnter .2s ease-out both}
+@keyframes vfBackdropEnter{from{background:#10243c00;backdrop-filter:blur(0)}to{background:#10243c88;backdrop-filter:blur(5px)}}
+button,input,select,textarea{ -webkit-tap-highlight-color:transparent }
+@media(prefers-reduced-motion:reduce){
+ .view:not([hidden]),.staff-pane:not([hidden]),.record,dialog[open],dialog::backdrop{animation:none!important}
+ nav button{transition:none!important}
+}
