@@ -44,7 +44,25 @@
  $('staffDirectoryList').addEventListener('click',async e=>{const edit=e.target.closest('[data-edit-staff]'),toggle=e.target.closest('[data-toggle-staff]');if(edit){const s=staff.find(x=>x.id===edit.dataset.editStaff);if(!s)return;dialog('Edit staff',input('staff_code','Staff ID', 'text',s.staff_code)+input('full_name','Full name','text',s.full_name)+'<label>Phone (optional)<input name="phone" type="tel" value="'+esc(s.phone||'')+'"></label>'+input('joining_date','Joining date','date',s.joining_date)+select('salary_type','Salary method',[['monthly','Monthly salary'],['daily','Daily wage']],s.salary_type)+input('salary_amount','Salary amount','number',s.salary_amount,'min="0" step="0.01"')+select('is_active','Status',[['true','Active'],['false','Inactive']],String(s.is_active)),async v=>{const {error}=await db.from('staff').update({...v,is_active:v.is_active==='true',salary_amount:Number(v.salary_amount)}).eq('id',s.id);if(error)throw error;});}if(toggle){const s=staff.find(x=>x.id===toggle.dataset.toggleStaff);if(!s)return;const {error}=await db.from('staff').update({is_active:!s.is_active}).eq('id',s.id);if(error)notify(error.message);else await window.loadStaffData();}});
  function renderAttendance(){const date=$('attendanceDate').value||today();$('attendanceDate').value=date;const rows=attendance.filter(a=>a.attendance_date===date);$('attendanceList').innerHTML=staff.filter(s=>s.is_active).map(s=>{const a=rows.find(x=>x.staff_id===s.id);return '<article class="record attendance-row"><div><b>'+esc(s.full_name)+'</b><small>'+esc(s.staff_code)+'</small></div><select data-attendance="'+s.id+'" aria-label="Attendance for '+esc(s.full_name)+'"><option value="">Not marked</option>'+[['present','Present'],['absent','Absent'],['half_day','Half-day'],['paid_leave','Paid leave'],['unpaid_leave','Unpaid leave'],['weekly_off','Weekly off'],['holiday','Holiday']].map(o=>'<option value="'+o[0]+'" '+(a?.status===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></article>';}).join('')||'<p class="muted">Add active staff to start attendance.</p>';}
  $('attendanceDate').value=today();$('attendanceDate').onchange=renderAttendance;
- $('markAttendance').onclick=async()=>{const date=$('attendanceDate').value;if(!date)return notify('Choose a date first.');for(const el of document.querySelectorAll('[data-attendance]')){if(!el.value)continue;const staff_id=el.dataset.attendance,existing=attendance.find(a=>a.staff_id===staff_id&&a.attendance_date===date);const q=existing?db.from('attendance').update({status:el.value}).eq('id',existing.id):db.from('attendance').insert({staff_id,attendance_date:date,status:el.value});const {error}=await q;if(error)return notify(error.message);}await window.loadStaffData();notify('Attendance saved.');};
+ $('attendanceList').addEventListener('change',async e=>{
+  const el=e.target.closest('[data-attendance]');if(!el||!el.value)return;
+  const date=$('attendanceDate').value,staff_id=el.dataset.attendance,status=el.value;
+  if(!date)return notify('Choose a date first.');
+  if(el.dataset.saving==='true')return;
+  el.dataset.saving='true';el.disabled=true;
+  try{
+   const existing=attendance.find(a=>a.staff_id===staff_id&&a.attendance_date===date);
+   const q=existing?db.from('attendance').update({status}).eq('id',existing.id):db.from('attendance').insert({staff_id,attendance_date:date,status});
+   const {error}=await q;if(error)throw error;
+   await window.loadStaffData();
+  }catch(err){
+   console.error('Save attendance failed:',err);notify('Could not save attendance: '+err.message);
+   renderAttendance();
+  }finally{
+   const current=document.querySelector('[data-attendance="'+staff_id+'"]');
+   if(current){delete current.dataset.saving;current.disabled=false;}
+  }
+ });
  function renderLeaves(){$('leaveList').innerHTML=leaves.length?leaves.map(l=>'<article class="record"><b>'+esc(staffName(l.staff_id))+'</b><small>'+l.start_date+' to '+l.end_date+' · '+l.total_calendar_days+' calendar day(s) · '+esc(l.status)+'</small>'+(l.reason?'<small>'+esc(l.reason)+'</small>':'')+'<div class="rowactions">'+(l.status==='pending'?'<button class="secondary" data-leave-status="approved" data-id="'+l.id+'">Approve</button><button class="danger" data-leave-status="rejected" data-id="'+l.id+'">Reject</button>':'')+'</div></article>').join(''):'<p class="muted">No leave records yet.</p>';}
  $('addLeave').onclick=()=>{if(!staff.length)return notify('Add staff first.');dialog('Record leave',select('staff_id','Staff',staff.map(s=>[s.id,s.full_name]))+input('start_date','First leave date','date',today())+input('end_date','Last leave date','date',today())+'<label>Reason (optional)<textarea name="reason" rows="2"></textarea></label>',async v=>{if(v.end_date<v.start_date)throw Error('End date must be on or after start date.');const {error}=await db.from('staff_leaves').insert({...v,status:'pending'});if(error)throw error;});};
  $('leaveList').addEventListener('click',async e=>{const b=e.target.closest('[data-leave-status]');if(!b)return;const {error}=await db.from('staff_leaves').update({status:b.dataset.leaveStatus}).eq('id',b.dataset.id);if(error)notify(error.message);else await window.loadStaffData();});
