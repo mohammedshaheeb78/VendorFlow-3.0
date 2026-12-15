@@ -383,3 +383,32 @@ button,input,select,textarea{ -webkit-tap-highlight-color:transparent }
  .view:not([hidden]),.staff-pane:not([hidden]),.record,dialog[open],dialog::backdrop{animation:none!important}
  nav button{transition:none!important}
 }
+
+
+/* VendorFlow read-only AI assistant */
+.vf-ai-root{position:relative;z-index:40}
+.vf-ai-fab{position:fixed;right:20px;bottom:20px;z-index:42;border:0;border-radius:999px;padding:13px 19px;min-height:54px;background:linear-gradient(135deg,#7655df,#3267e9 60%,#168eaa);color:#fff;box-shadow:0 10px 28px #315fd244;font-weight:800;letter-spacing:.1px}
+.vf-ai-fab span{font-size:18px;margin-right:5px}
+.vf-ai-panel{position:fixed;right:20px;bottom:86px;z-index:43;width:min(390px,calc(100vw - 24px));height:min(620px,calc(100dvh - 115px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #dce6f2;border-radius:22px;background:#fff;box-shadow:0 22px 70px #132d4b35}
+.vf-ai-panel[hidden],.vf-ai-root[hidden]{display:none!important}
+.vf-ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;background:linear-gradient(115deg,#172b4d,#315fd2 60%,#168eaa);color:#fff}
+.vf-ai-head strong,.vf-ai-head small{display:block}.vf-ai-head strong{font-size:16px}.vf-ai-head small{font-size:11px;color:#dceaff;margin-top:2px}
+.vf-ai-head button{min-width:36px;min-height:36px;padding:3px 9px;background:#ffffff20;color:#fff;font-size:24px}
+.vf-ai-messages{flex:1;overflow:auto;padding:14px;background:linear-gradient(160deg,#f6f9ff,#f7f6ff)}
+.vf-ai-message{max-width:92%;padding:10px 12px;margin:0 0 11px;border:1px solid #e4eaf4;border-radius:15px;background:#fff;box-shadow:0 3px 10px #183c5b0a}
+.vf-ai-message.user{margin-left:auto;background:#eaf2ff;border-color:#d7e6fb}
+.vf-ai-message-label{display:block;font-size:10px;font-weight:850;color:#637a96;text-transform:uppercase;letter-spacing:.5px}
+.vf-ai-message p{margin:4px 0 0;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.vf-ai-quick{display:flex;gap:7px;padding:8px 12px;overflow-x:auto;border-top:1px solid #edf1f6}
+.vf-ai-quick button{flex:0 0 auto;min-height:34px;padding:7px 10px;border-radius:20px;background:#f0edff;color:#5b48a4;font-size:11px}
+.vf-ai-form{padding:10px 12px 7px;border-top:1px solid #e9eef5;background:#fff}
+.vf-ai-form textarea{width:100%;min-height:58px;max-height:110px;resize:vertical;padding:10px 12px;font-size:14px}
+.vf-ai-controls{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:7px}
+.vf-ai-language{margin:0 auto 0 0;font-size:11px;color:#687d92;display:flex;align-items:center;gap:5px}
+.vf-ai-language select{width:auto;min-height:34px;margin:0;padding:5px 8px;font-size:12px}
+.vf-ai-controls button{min-height:37px;padding:7px 12px;font-size:12px}
+.vf-ai-controls .vf-ai-mic,.vf-ai-controls .vf-ai-speak{width:38px;padding:6px;background:#edf3fa;color:#31516d;font-size:16px}
+.vf-ai-controls .vf-ai-mic.recording{background:#ffe5e5;color:#b42318;box-shadow:0 0 0 4px #ffe5e5}
+.vf-ai-footnote{margin:0;padding:5px 12px 10px;font-size:10px;color:#8090a2;background:#fff}
+@media(max-width:520px){.vf-ai-fab{right:13px;bottom:14px;min-height:50px;padding:11px 15px}.vf-ai-panel{right:8px;bottom:74px;width:calc(100vw - 16px);height:min(650px,calc(100dvh - 90px));border-radius:19px}}
+@media(prefers-reduced-motion:reduce){.vf-ai-panel,.vf-ai-fab{transition:none!important;animation:none!important}}
