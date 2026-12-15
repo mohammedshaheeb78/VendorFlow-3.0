@@ -151,10 +151,10 @@ header{
 }
 header:before{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(90deg,transparent 45%,#ffffff0c 100%)}
 nav button{background:linear-gradient(145deg,#fff,#edf3ff);border:1px solid #e1e8fa;color:#405779}
-nav button:nth-child(2){--tab:#258caa}
+nav button:nth-child(2){--tab:#219d83}
 nav button:nth-child(3){--tab:#8057df}
 nav button:nth-child(4){--tab:#df795f}
-nav button:nth-child(5){--tab:#219d83}
+nav button:nth-child(5){--tab:#258caa}
 nav button:nth-child(6){--tab:#bd8a2c}
 nav button.active{background:linear-gradient(135deg,#253e7c,#3267e9 62%,#278eb7);box-shadow:0 8px 20px #315fd238;color:white}
 nav button:not(.active):hover{border-color:#b9cafa;background:#f5f7ff;color:#284a9b}
