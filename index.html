@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b67"><title>VendorFlow 3.1</title><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css?v=20261215-4"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b67"><title>VendorFlow 3.1</title><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css?v=20261215-5"></head>
 <body><header><div><h1>VendorFlow</h1><p>Vendor balance manager</p></div><div class="head-actions"><span id="status" class="status">Not connected</span><button id="logout" class="ghost" hidden>Lock</button></div></header>
 <main><section id="setup" class="panel setup"><div class="brand-mark">VF</div><h2>Connect your workspace</h2><p class="muted">Enter these details once on this phone. VendorFlow will remember the connection.</p>
 <label>Supabase Project URL<input id="url" autocomplete="url" placeholder="https://your-project.supabase.co"></label>
@@ -11,6 +11,10 @@
 <nav aria-label="Main navigation"><button class="active" data-tab="dashboard">Overview</button><button data-tab="ledger">Ledger</button><button data-tab="invoices">Invoices</button><button data-tab="payments">Payments</button><button data-tab="vendors">Vendors</button><button data-tab="staff">Staff</button></nav>
 <section id="dashboard" class="view"><div class="dashboard-hero"><div><h2>Your business, in flow.</h2><p>A clear view of vendors, payments and what needs your attention.</p></div><span class="hero-tag">✦ Workspace overview</span></div><div class="stats"><article><span>Total vendors</span><b id="vc">0</b><small>In your workspace</small></article><article><span>Invoices</span><b id="ic">0</b><small>Recorded invoices</small></article><article><span>Payments</span><b id="pc">0</b><small>Recorded payments</small></article><article class="highlight"><span>Total outstanding</span><b id="due">₹0.00</b><small>Opening balance + invoices − payments</small></article></div>
 <div class="charts"><article class="chart-card"><h3>Monthly activity</h3><p class="muted">Invoice and payment totals for recent months</p><div id="activityChart" class="bar-chart"></div><div class="legend"><span><i class="invoice-dot"></i> Invoices</span><span><i class="payment-dot"></i> Payments</span></div></article><article class="chart-card"><h3>Top outstanding vendors</h3><p class="muted">Vendors with the largest balances</p><div id="vendorChart"></div></article></div>
+<section id="upcomingVendorDues" class="vendor-dues" aria-labelledby="vendorDuesTitle">
+ <div class="vendor-dues-head"><div><span class="vendor-dues-eyebrow">PAYMENT REMINDERS</span><h3 id="vendorDuesTitle">Upcoming vendor dues</h3><p>Due within the next 7 days, plus overdue vendors.</p></div></div>
+ <div id="vendorDuesList" class="vendor-dues-list"><p class="muted">Loading vendor due dates…</p></div>
+</section>
 <section id="staffOverview" class="staff-overview" aria-labelledby="staffOverviewTitle">
  <div class="staff-overview-head">
   <div><span class="staff-eyebrow">YOUR TEAM</span><h3 id="staffOverviewTitle">Staff overview</h3><p>A quick look at your team's day.</p></div>
