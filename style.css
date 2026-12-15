@@ -383,3 +383,21 @@ button,input,select,textarea{ -webkit-tap-highlight-color:transparent }
  .view:not([hidden]),.staff-pane:not([hidden]),.record,dialog[open],dialog::backdrop{animation:none!important}
  nav button{transition:none!important}
 }
+
+/* Vendor ledger transaction history */
+.ledger-history{margin:18px 0 4px;padding:17px;border:1px solid #dfe8f3;border-radius:18px;background:linear-gradient(145deg,#fff,#f9fbff)}
+.ledger-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.ledger-history-heading h3{margin:3px 0 0;color:#1c3154;font-size:19px}
+.ledger-history-count{padding:6px 10px;border-radius:999px;background:#edf3ff;color:#4266a2;font-size:11px;font-weight:800;white-space:nowrap}
+.ledger-transaction-table{display:grid;gap:7px}
+.ledger-transaction-head,.ledger-transaction-row{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(130px,1.5fr) minmax(105px,1fr) minmax(105px,1fr);align-items:center;gap:10px}
+.ledger-transaction-head{padding:0 12px 8px;color:#74849a;font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.45px}
+.ledger-transaction-row{padding:12px;border:1px solid #e8edf5;border-left:4px solid #8ba6d8;border-radius:12px;background:#fff}
+.ledger-transaction-row.is-invoice{border-left-color:#e6a15b}.ledger-transaction-row.is-payment{border-left-color:#38aa8c}.ledger-transaction-row.opening-row{border-left-color:#7794c4;background:#f5f8ff}
+.ledger-transaction-date{color:#63768e;font-size:12px}
+.ledger-transaction-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ledger-transaction-info strong{color:#263d5c;font-size:13px;overflow-wrap:anywhere}.ledger-transaction-info small{color:#8190a3;font-size:11px;overflow-wrap:anywhere}
+.ledger-transaction-amount,.ledger-transaction-balance{font-size:13px;font-weight:850;text-align:right;white-space:nowrap;color:#344b68}
+.ledger-transaction-amount.credit{color:#b87328}.ledger-transaction-amount.debit{color:#16866e}
+.ledger-history-empty{margin:0;padding:18px;border:1px dashed #d8e2ef;border-radius:12px;background:#fff;color:#74849a;text-align:center;font-size:13px}
+@media(max-width:560px){.ledger-history{padding:13px 10px}.ledger-transaction-head,.ledger-transaction-row{grid-template-columns:minmax(72px,.8fr) minmax(90px,1.25fr) minmax(84px,.9fr) minmax(84px,.9fr);gap:6px}.ledger-transaction-head{padding:0 6px 7px;font-size:9px;letter-spacing:0}.ledger-transaction-row{padding:10px 6px}.ledger-transaction-date,.ledger-transaction-info small{font-size:10px}.ledger-transaction-info strong,.ledger-transaction-amount,.ledger-transaction-balance{font-size:11px}}
