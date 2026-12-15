@@ -353,3 +353,5 @@ dialog .actions{background:#ffffffed;border-top-color:#e8edf7}
 .payroll-summary span{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px;border-radius:11px;background:linear-gradient(145deg,#f4f6ff,#edf8f7);color:#71809b;font-size:11px}
 .payroll-summary b{color:#263d65;font-size:13px;overflow-wrap:anywhere}
 @media(max-width:650px){.payroll-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.payroll-period{padding:13px}.payroll-period label{max-width:none}}
+
+.payroll-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.payroll-actions button{flex:1 1 190px}#advancePayoutSummary{margin:16px 0}#advancePayoutSummary h4{margin:16px 0 8px}
