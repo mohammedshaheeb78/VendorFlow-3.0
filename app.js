@@ -10,6 +10,7 @@ function name(id){return data.vendors.find(v=>v.id===id)?.name||'Vendor'}
 function bal(v){return +v.opening_balance+data.invoices.filter(x=>x.vendor_id===v.id).reduce((a,x)=>a+ +x.amount,0)-data.payments.filter(x=>x.vendor_id===v.id).reduce((a,x)=>a+ +x.amount,0)}
 function localDateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dateLabel(s){if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+function dayDifference(from,to){const [fy,fm,fd]=from.split('-').map(Number),[ty,tm,td]=to.split('-').map(Number);return Math.round((Date.UTC(ty,tm-1,td)-Date.UTC(fy,fm-1,fd))/86400000)}
 function renderVendorDues(){
  const host=$('vendorDuesList');if(!host)return;
  const today=localDateKey(),cutoff=new Date();cutoff.setDate(cutoff.getDate()+7);const limit=localDateKey(cutoff);
@@ -17,7 +18,7 @@ function renderVendorDues(){
   .filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x._dueKey)&&x._dueKey<=limit&&x._vendor&&bal(x._vendor)>0)
   .sort((a,b)=>a._dueKey.localeCompare(b._dueKey));
  if(!items.length){host.innerHTML='<p class="vendor-dues-empty">No outstanding invoices due in the next 7 days.</p>';return}
- host.innerHTML=items.map(x=>{const overdue=x._dueKey<today;const dueToday=x._dueKey===today;const status=overdue?'Overdue':dueToday?'Due today':'Due soon';const cls=overdue?'overdue':dueToday?'due-today':'due-soon';return '<article class="vendor-due-row"><div class="vendor-due-main"><strong>'+esc(x._vendor.name)+'</strong><span>'+esc(x.invoice_no||'Invoice')+' · Due '+esc(dateLabel(x._dueKey))+'</span></div><div class="vendor-due-side"><b>'+cash(x.amount)+'</b><span class="vendor-due-status '+cls+'">'+status+'</span></div></article>'}).join('');
+ host.innerHTML=items.map(x=>{const delta=dayDifference(today,x._dueKey);const overdue=delta<0;const dueToday=delta===0;const status=overdue?'Overdue by '+Math.abs(delta)+' '+(Math.abs(delta)===1?'day':'days'):dueToday?'Due today':'Due in '+delta+' '+(delta===1?'day':'days');const cls=overdue?'overdue':dueToday?'due-today':'due-soon';const period=/^\d{4}-\d{2}-\d{2}$/.test(String(x.invoice_date||''))?dayDifference(String(x.invoice_date).slice(0,10),x._dueKey):null;const periodText=period===null?'':' · Invoice-to-due period: '+period+' '+(period===1?'day':'days');return '<article class="vendor-due-row"><div class="vendor-due-main"><strong>'+esc(x._vendor.name)+'</strong><span>'+esc(x.invoice_no||'Invoice')+' · Invoice '+esc(dateLabel(x.invoice_date))+' · Due '+esc(dateLabel(x._dueKey))+periodText+'</span></div><div class="vendor-due-side"><b>'+cash(x.amount)+'</b><span class="vendor-due-status '+cls+'">'+status+'</span></div></article>'}).join('');
 }
 function render(){
  $('vc').textContent=data.vendors.length;$('ic').textContent=data.invoices.length;$('pc').textContent=data.payments.length;
