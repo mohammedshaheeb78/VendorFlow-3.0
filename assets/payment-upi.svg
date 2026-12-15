@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80"><rect width="160" height="80" rx="12" fill="#fff"/><path d="M18 17h18l-8 44H10z" fill="#55565d"/><path d="M40 17h18l-8 44H32z" fill="#55565d"/><path d="M62 17h18L72 61H54z" fill="#55565d"/><path d="M91 17h12L91 61H79z" fill="#55565d"/><path d="M110 17h16l-10 22 10 22h-16L100 39z" fill="#ef7d22"/><path d="M127 17l19 22-19 22-8-9 11-13-11-13z" fill="#159b62"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80" role="img" aria-label="UPI">
+<rect x="2" y="2" width="156" height="76" rx="13" fill="#fff"/>
+<text x="12" y="53" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="800" letter-spacing="-2" fill="#343943">UPI</text>
+<path d="M112 15h12l-10 25 10 25h-12L102 40z" fill="#ef7d24"/>
+<path d="M128 15l20 25-20 25-9-10 12-15-12-15z" fill="#138b58"/>
+</svg>

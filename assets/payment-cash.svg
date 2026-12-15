@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#eaf8ef"/><path d="M22 25h38M22 37h38M40 16c-13 0-17 8-17 16s7 12 17 12 17 4 17 12-5 12-17 12-18-6-18-14" fill="none" stroke="#15824e" stroke-width="7" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80" role="img" aria-label="Cash">
+<rect x="2" y="2" width="156" height="76" rx="13" fill="#f0faf3"/>
+<rect x="17" y="12" width="126" height="56" rx="9" fill="#1d9a68"/>
+<rect x="23" y="18" width="114" height="44" rx="6" fill="none" stroke="#c9f1d9" stroke-width="2" stroke-dasharray="3 3"/>
+<circle cx="80" cy="40" r="19" fill="#fff"/>
+<path d="M87 29c-2-2-5-3-8-3-6 0-10 4-10 9 0 4 3 6 10 8 6 2 9 4 9 8 0 5-4 8-10 8-4 0-8-1-11-4M80 20v40" fill="none" stroke="#168357" stroke-width="3" stroke-linecap="round"/>
+<path d="M48 25h7M105 55h7" stroke="#d8f5e3" stroke-width="3" stroke-linecap="round"/>
+</svg>
