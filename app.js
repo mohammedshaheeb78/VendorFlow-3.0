@@ -118,3 +118,62 @@ window.location.replace('./login.html');
 async function restore(){const config=window.VENDORFLOW_CONFIG||{};const url=config.supabaseUrl||localStorage.getItem('vf_url');const key=config.supabaseKey||localStorage.getItem('vf_key');if(url&&key){$('url').value=url;$('key').value=key;try{await startClient(url,key)}catch(e){showSetup('Could not connect to your workspace: '+e.message)}}else{showSetup('Workspace configuration is missing. Please contact the app owner.')}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 restore();
+
+
+// VendorFlow bilingual interface (English / Tamil). Business data is never translated.
+(()=>{
+ const translations={
+ "Vendor balance manager":"விற்பனையாளர் இருப்பு மேலாளர்",
+ "Not connected":"இணைக்கப்படவில்லை","Lock":"பூட்டு","Overview":"மேலோட்டம்","Ledger":"கணக்கேடு","Invoices":"விலைப்பட்டியல்கள்","Payments":"கொடுப்பனவுகள்","Vendors":"விற்பனையாளர்கள்","Staff":"பணியாளர்கள்",
+ "Your business, in flow.":"உங்கள் வணிகம் ஒரே பார்வையில்.","A clear view of vendors, payments and what needs your attention.":"விற்பனையாளர்கள், கொடுப்பனவுகள் மற்றும் கவனிக்க வேண்டியவற்றைத் தெளிவாகப் பாருங்கள்.","Workspace overview":"பணியிட மேலோட்டம்",
+ "Total vendors":"மொத்த விற்பனையாளர்கள்","In your workspace":"உங்கள் பணியிடத்தில்","Recorded invoices":"பதிவுசெய்த விலைப்பட்டியல்கள்","Recorded payments":"பதிவுசெய்த கொடுப்பனவுகள்","Total outstanding":"மொத்த நிலுவை",
+ "PAYMENT REMINDERS":"கொடுப்பனவு நினைவூட்டல்கள்","Invoice due reminders":"விலைப்பட்டியல் நிலுவை நினைவூட்டல்கள்","Highlights each invoice credit period, calculated from invoice date to due date.":"ஒவ்வொரு விலைப்பட்டியலின் தேதியிலிருந்து செலுத்த வேண்டிய தேதி வரையிலான கடன் காலத்தைக் காட்டுகிறது.",
+ "Loading vendor due dates…":"நிலுவைத் தேதிகள் ஏற்றப்படுகின்றன…","No outstanding invoices due in the next 7 days.":"அடுத்த 7 நாட்களில் செலுத்த வேண்டிய நிலுவை விலைப்பட்டியல்கள் இல்லை.",
+ "Monthly activity":"மாதாந்திர செயல்பாடு","Invoice and payment totals for recent months":"சமீபத்திய மாதங்களின் விலைப்பட்டியல் மற்றும் கொடுப்பனவு மொத்தங்கள்","Top outstanding vendors":"அதிக நிலுவை கொண்ட விற்பனையாளர்கள்","Vendors with the largest balances":"அதிக இருப்புத் தொகை கொண்ட விற்பனையாளர்கள்","Invoices":"விலைப்பட்டியல்கள்","Payments":"கொடுப்பனவுகள்",
+ "YOUR TEAM":"உங்கள் குழு","Staff overview":"பணியாளர் மேலோட்டம்","A quick look at your team's day.":"உங்கள் குழுவின் இன்றைய நிலை.","View all staff":"அனைத்து பணியாளர்களையும் காண்க","Active staff":"செயலில் உள்ள பணியாளர்கள்","In your directory":"உங்கள் பட்டியலில்","Present today":"இன்று வருகை","Attendance entries":"வருகைப் பதிவுகள்","Absent today":"இன்று வரவில்லை","Recorded as absent":"வரவில்லை எனப் பதிவு","On approved leave":"அங்கீகரிக்கப்பட்ட விடுப்பில்","Today":"இன்று","pending leave approvals":"நிலுவையில் உள்ள விடுப்பு ஒப்புதல்கள்","Review leaves":"விடுப்புகளைப் பரிசீலிக்கவும்","Live summary from your private Staff records. Staff without an attendance entry are not counted as absent.":"உங்கள் தனிப்பட்ட பணியாளர் பதிவுகளின் நேரடி சுருக்கம். வருகைப் பதிவு இல்லாதவர்கள் வரவில்லை எனக் கணக்கிடப்படமாட்டார்கள்.",
+ "Changes sync through the cloud when this phone is online.":"இந்தத் தொலைபேசி இணையத்தில் இருக்கும்போது மாற்றங்கள் மேகத்தில் ஒத்திசைக்கப்படும்.",
+ "Add vendor":"விற்பனையாளரைச் சேர்க்க","Add invoice":"விலைப்பட்டியலைச் சேர்க்க","Add payment":"கொடுப்பனவைச் சேர்க்க","Add staff":"பணியாளரைச் சேர்க்க",
+ "Vendor balance":"விற்பனையாளர் இருப்பு","Select vendor":"விற்பனையாளரைத் தேர்ந்தெடுக்கவும்","Staff Management":"பணியாளர் மேலாண்மை","Private staff records · owner access only":"தனிப்பட்ட பணியாளர் பதிவுகள் · உரிமையாளர் அணுகல் மட்டும்",
+ "Directory":"பட்டியல்","Attendance":"வருகைப் பதிவு","Leave tracker":"விடுப்பு கண்காணிப்பு","Payroll":"ஊதியப் பட்டியல்","Manual attendance":"கைமுறை வருகைப் பதிவு","Attendance date":"வருகைத் தேதி","Mark attendance":"வருகையைப் பதிவு செய்க","Leave requests and records":"விடுப்பு கோரிக்கைகள் மற்றும் பதிவுகள்","Record leave":"விடுப்பைப் பதிவு செய்க","Salary & payroll":"சம்பளம் மற்றும் ஊதியம்","Payroll setup in progress":"ஊதிய அமைப்பு நடைபெறுகிறது",
+ "Payroll calculations are being completed against your paid-leave carry-forward and daily-wage rules. This section is read-only for now, so no incorrect salary totals can be created.":"ஊதியத்துடன் கூடிய விடுப்பு மீதம் மற்றும் தினக்கூலி விதிகளின்படி கணக்கீடுகள் தயாராகின்றன. தவறான சம்பளத் தொகைகள் உருவாகாமல் இருக்க இப்பகுதி தற்போது பார்வைக்கு மட்டும்.",
+ "Connect your workspace":"உங்கள் பணியிடத்தை இணைக்கவும்","Enter these details once on this phone. VendorFlow will remember the connection.":"இந்த விவரங்களை இந்தத் தொலைபேசியில் ஒருமுறை உள்ளிடவும். VendorFlow இணைப்பை நினைவில் வைத்திருக்கும்.",
+ "Supabase Project URL":"Supabase திட்ட URL","Supabase publishable key":"Supabase வெளியிடத்தக்க விசை","Continue to Email Login":"மின்னஞ்சல் உள்நுழைவுக்குத் தொடரவும்",
+ "Vendor name":"விற்பனையாளர் பெயர்","Vendor code":"விற்பனையாளர் குறியீடு","Phone":"தொலைபேசி","GSTIN":"GSTIN","Opening balance":"தொடக்க இருப்பு","Invoice number":"விலைப்பட்டியல் எண்","Invoice date":"விலைப்பட்டியல் தேதி","Due days":"செலுத்த வேண்டிய நாட்கள்","Due date":"செலுத்த வேண்டிய தேதி","Amount":"தொகை","Payment date":"கொடுப்பனவு தேதி","Account name (optional)":"கணக்கு பெயர் (விருப்பம்)","Payment mode":"கொடுப்பனவு முறை","Reference":"குறிப்பு",
+ "Choose payment mode":"கொடுப்பனவு முறையைத் தேர்ந்தெடுக்கவும்","Credit period not set":"கடன் காலம் அமைக்கப்படவில்லை","Credit period unavailable":"கடன் காலம் கிடைக்கவில்லை","Credit period:":"கடன் காலம்:",
+ "Opening balance":"தொடக்க இருப்பு","Total invoices":"மொத்த விலைப்பட்டியல்கள்","Total payments":"மொத்த கொடுப்பனவுகள்","Closing balance":"இறுதி இருப்பு","Starting amount":"தொடக்கத் தொகை","Added to balance":"இருப்பில் சேர்க்கப்பட்டது","Received / paid":"பெறப்பட்டது / செலுத்தப்பட்டது","Current outstanding":"தற்போதைய நிலுவை","ACCOUNT SUMMARY":"கணக்கு சுருக்கம்","Balance movement for this vendor":"இந்த விற்பனையாளரின் இருப்பு மாற்றம்","Closing balance = Opening balance + Invoices − Payments":"இறுதி இருப்பு = தொடக்க இருப்பு + விலைப்பட்டியல்கள் − கொடுப்பனவுகள்",
+ "Edit":"திருத்து","Delete":"நீக்கு","Save record":"பதிவைச் சேமி","Cancel":"ரத்து செய்","No records yet. Tap the Add button to create your first record.":"இதுவரை பதிவுகள் இல்லை. முதல் பதிவை உருவாக்க சேர் பொத்தானைத் தட்டவும்.",
+ "Please add a vendor first.":"முதலில் ஒரு விற்பனையாளரைச் சேர்க்கவும்.","Delete this record?":"இந்தப் பதிவை நீக்கவா?","Delete linked invoices and payments first.":"முதலில் தொடர்புடைய விலைப்பட்டியல்கள் மற்றும் கொடுப்பனவுகளை நீக்கவும்.","Please choose a payment mode.":"கொடுப்பனவு முறையைத் தேர்ந்தெடுக்கவும்.",
+ "Active":"செயலில்","Inactive":"செயலற்றது","Full name":"முழுப் பெயர்","Joining date":"சேர்ந்த தேதி","Salary method":"சம்பள முறை","Monthly salary":"மாதச் சம்பளம்","Daily wage":"தினக்கூலி","Salary amount":"சம்பளத் தொகை","Status":"நிலை","Edit staff":"பணியாளர் விவரங்களைத் திருத்து","Archive":"காப்பகப்படுத்து","Reactivate":"மீண்டும் செயல்படுத்து",
+ "Present":"வருகை","Absent":"வரவில்லை","Half-day":"அரை நாள்","Paid leave":"சம்பளத்துடன் விடுப்பு","Unpaid leave":"சம்பளமில்லா விடுப்பு","Weekly off":"வார விடுமுறை","Holiday":"பொது விடுமுறை","Not marked":"குறிக்கப்படவில்லை","Save attendance":"வருகையைச் சேமி","Attendance saved.":"வருகைச் சேமிக்கப்பட்டது.","Choose a date first.":"முதலில் தேதியைத் தேர்ந்தெடுக்கவும்.",
+ "Record leave":"விடுப்பைப் பதிவு செய்க","Staff":"பணியாளர்","First leave date":"விடுப்பின் முதல் நாள்","Last leave date":"விடுப்பின் கடைசி நாள்","Reason (optional)":"காரணம் (விருப்பம்)","Approve":"ஒப்புதல் அளி","Reject":"நிராகரி","pending":"நிலுவையில்","approved":"அங்கீகரிக்கப்பட்டது","rejected":"நிராகரிக்கப்பட்டது","No leave records yet.":"விடுப்புப் பதிவுகள் இன்னும் இல்லை.","Add staff first.":"முதலில் பணியாளரைச் சேர்க்கவும்.","End date must be on or after start date.":"முடிவு தேதி தொடக்கத் தேதிக்கு சமமாகவோ அதற்குப் பிறகோ இருக்க வேண்டும்.",
+ "No staff added yet. Use Add staff to create the first profile.":"பணியாளர்கள் இன்னும் சேர்க்கப்படவில்லை. முதல் விவரத்தை உருவாக்க பணியாளரைச் சேர் என்பதைப் பயன்படுத்தவும்.",
+ "No outstanding balances yet.":"நிலுவை இருப்புகள் எதுவும் இல்லை.","Connected · Synced":"இணைக்கப்பட்டது · ஒத்திசைக்கப்பட்டது","Syncing…":"ஒத்திசைக்கிறது…","Sync issue":"ஒத்திசைவு சிக்கல்","Lock":"பூட்டு",
+ "Overdue":"காலக்கெடு கடந்தது","Due today":"இன்றே செலுத்த வேண்டும்","Upcoming":"விரைவில் செலுத்த வேண்டும்","Invoice":"விலைப்பட்டியல்","Credit period":"கடன் காலம்","Account:":"கணக்கு:"
+ };
+ const attrTranslations={"placeholder":{"e.g. 40":"உதா. 40"},"aria-label":{"Main navigation":"முதன்மை வழிசெலுத்தல்","Staff sections":"பணியாளர் பிரிவுகள்"}};
+ const originals=new WeakMap();
+ let language=localStorage.getItem("vf_language")==="ta"?"ta":"en";
+ function translateNode(node){
+  if(node.nodeType===Node.TEXT_NODE){
+   const current=node.nodeValue,record=originals.get(node);
+   const original=record&&current===record.translated?record.original:current;
+   const trimmed=original.trim();
+   const translated=language==="ta"?(translations[trimmed]||trimmed):original;
+   if(language==="ta"&&translations[trimmed]){originals.set(node,{original,translated:original.replace(trimmed,translated)});node.nodeValue=original.replace(trimmed,translated);}
+   else if(language==="en"&&record&&current===record.translated){node.nodeValue=record.original;originals.delete(node);}
+  }else if(node.nodeType===Node.ELEMENT_NODE){
+   for(const attr of ["placeholder","aria-label","title"]){const value=node.getAttribute(attr);if(!value)continue;const map=attrTranslations[attr]||{};if(language==="ta"&&map[value]){if(!node.hasAttribute("data-en-"+attr))node.setAttribute("data-en-"+attr,value);node.setAttribute(attr,map[value]);}else if(language==="en"&&node.hasAttribute("data-en-"+attr)){node.setAttribute(attr,node.getAttribute("data-en-"+attr));node.removeAttribute("data-en-"+attr);}}
+   node.childNodes.forEach(translateNode);
+  }
+ }
+ function apply(){
+  document.documentElement.lang=language==="ta"?"ta":"en";
+  document.querySelectorAll("[data-language-toggle]").forEach(b=>{b.textContent=language==="ta"?"English":"தமிழ்";b.setAttribute("aria-label",language==="ta"?"Switch to English":"தமிழுக்கு மாற்றவும்");});
+  document.body.childNodes.forEach(translateNode);
+ }
+ document.addEventListener("click",e=>{if(e.target.closest("[data-language-toggle]")){language=language==="en"?"ta":"en";localStorage.setItem("vf_language",language);apply();}});
+ const observer=new MutationObserver(records=>{for(const record of records){if(record.type==="childList")record.addedNodes.forEach(translateNode);else if(record.type==="characterData")translateNode(record.target);}});
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ window.VendorFlowI18n={apply};
+ apply();
+})();
