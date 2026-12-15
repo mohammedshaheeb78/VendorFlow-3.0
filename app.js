@@ -1,8 +1,8 @@
 let db=null,data={vendors:[],invoices:[],payments:[]},editing=null,channel=null;
 const $=x=>document.getElementById(x),cash=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function showApp(){ $('setup').hidden=true;$('app').hidden=false;$('logout').hidden=false; }
-function showSetup(message=''){ $('setup').hidden=false;$('app').hidden=true;$('logout').hidden=true;if(message)$('msg').textContent=message; }
+function showApp(){ $('setup').hidden=true;$('app').hidden=false;$('logout').hidden=false;if(window.initVendorFlowAssistant)window.initVendorFlowAssistant(db); }
+function showSetup(message=''){ if(window.stopVendorFlowAssistant)window.stopVendorFlowAssistant();$('setup').hidden=false;$('app').hidden=true;$('logout').hidden=true;if(message)$('msg').textContent=message; }
 function tab(t){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==t);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t))}
 window.tab=tab;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
@@ -128,6 +128,7 @@ if(!url||!key){
 // Refresh button is not present in index.html; avoid binding a missing element.
 $('logout').onclick=async()=>{
  if(!confirm('Sign out of VendorFlow on this phone?'))return;
+ if(window.stopVendorFlowAssistant)window.stopVendorFlowAssistant();
  if(db)await db.auth.signOut();
 window.location.replace('./login.html');
 };
