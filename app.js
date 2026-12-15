@@ -51,7 +51,7 @@ $('form').onsubmit=async e=>{e.preventDefault();let obj=Object.fromEntries(new F
 async function load(){ $('status').textContent='Syncing…';for(let t of Object.keys(data)){let r=await db.from(t).select('*').order('created_at');if(r.error){$('status').textContent='Sync issue';alert(r.error.message);return}data[t]=r.data||[]}render();renderVendorDues();if(window.loadStaffData)await window.loadStaffData();$('status').textContent='Connected · Synced'}
 
 async function startClient(url,key){
- db=window.supabase.createClient(url,key);
+ db=window.supabase.createClient(url,key,{auth:{experimental:{passkey:true}}});
 
  const {data:sessionData,error:sessionError}=await db.auth.getSession();
  if(sessionError)throw sessionError;
