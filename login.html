@@ -4,9 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>(function(){try{var p=localStorage.getItem("vf_theme")||"system",m=window.matchMedia("(prefers-color-scheme: dark)"),t=p==="system"?(m.matches?"dark":"light"):p;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;window.__vfThemePreference=p;window.__vfThemeMedia=m;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
   <title>VendorFlow Login</title>
   <style>
     * { box-sizing: border-box; }
+    .panel{position:relative;padding-top:62px}
+    .login-theme{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:11px;background:#ffffffb8;font-size:13px}
+    .login-theme label{margin:0;font-size:13px}
+    .login-theme select{padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#172033;font:inherit}
     body {
       margin: 0;
       min-height: 100vh;
@@ -109,6 +114,17 @@
     }
     button:active:not(:disabled) { transform: scale(.985); }
     #message { transition: opacity .18s ease; }
+    html[data-theme="dark"] body{background:radial-gradient(ellipse at 12% 8%,#203754 0,transparent 35%),radial-gradient(ellipse at 92% 88%,#263d43 0,transparent 32%),linear-gradient(145deg,#111a27,#172333);color:#e6edf7}
+    html[data-theme="dark"] .panel{background:#202d3e;border-color:#35465b;color:#e6edf7;box-shadow:0 18px 55px #0005}
+    html[data-theme="dark"] p{color:#a6b6c9}
+    html[data-theme="dark"] label{color:#d4dfed}
+    html[data-theme="dark"] input{background:#172333;color:#e6edf7;border-color:#40536b}
+    html[data-theme="dark"] input:focus{background:#1b2a3d;box-shadow:0 0 0 4px #3267e933}
+    html[data-theme="dark"] .or-divider{color:#a6b6c9}
+    html[data-theme="dark"] .or-divider::before,html[data-theme="dark"] .or-divider::after{background:#40536b}
+    html[data-theme="dark"] .login-theme{background:#202d3e;border-color:#40536b;color:#e6edf7}
+    html[data-theme="dark"] .login-theme select{background:#172333;color:#e6edf7;border-color:#40536b}
+    @media (max-width:520px){.login-theme{top:10px;right:10px}}
     @media (prefers-reduced-motion: reduce) {
       .panel { animation: none; }
       input, button, #message { transition: none; }
@@ -117,6 +133,7 @@
 </head>
 <body>
   <main class="panel">
+    <div class="login-theme"><label for="loginTheme">Theme</label><select id="loginTheme" aria-label="Colour theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
     <h1>VendorFlow</h1>
     <p>Choose the quickest secure way to access your workspace.</p>
 
@@ -145,6 +162,7 @@
     <p id="message" role="status">Loading login...</p>
   </main>
 
+  <script>(function(){const select=document.getElementById("loginTheme");if(!select)return;const media=window.__vfThemeMedia||window.matchMedia("(prefers-color-scheme: dark)");let p=window.__vfThemePreference||localStorage.getItem("vf_theme")||"system";function apply(){const t=p==="system"?(media.matches?"dark":"light"):p;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;select.value=p;}select.value=p;select.addEventListener("change",function(){p=["system","light","dark"].includes(select.value)?select.value:"system";try{localStorage.setItem("vf_theme",p)}catch(e){}apply()});if(media.addEventListener)media.addEventListener("change",function(){if(p==="system")apply()});else if(media.addListener)media.addListener(function(){if(p==="system")apply()});apply()})();</script>
   <script src="./config.js?v=20261215-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.min.js"></script>
 
