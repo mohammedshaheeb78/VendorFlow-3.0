@@ -306,3 +306,13 @@ dialog .actions{background:#ffffffed;border-top-color:#e8edf7}
 .credit-period-pill{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;padding:7px 11px;border:1px solid #c9d8ff;border-radius:10px;background:linear-gradient(110deg,#edf2ff,#e4f8f5);color:#304eaa;font-size:13px;font-weight:850;letter-spacing:.1px;overflow-wrap:anywhere;box-shadow:inset 3px 0 0 #6b70e8}
 .vendor-due-main .credit-period-pill{margin-top:5px;font-size:12px;padding:6px 10px}
 @media(max-width:520px){.credit-period-pill{font-size:12px;padding:7px 9px}.vendor-due-main .credit-period-pill{font-size:11px}}
+
+
+/* Payment mode dropdown and visual labels */
+#fields select[name="mode"]{font-weight:800;letter-spacing:.2px;background:linear-gradient(110deg,#f3f7ff,#effaf8);border:1px solid #cbdcf0}
+.payment-mode-pill{display:inline-flex;align-items:center;width:fit-content;margin:7px 0 2px;padding:6px 11px;border-radius:999px;border:1px solid #dce6f3;background:#f3f6fc;color:#385477;font-size:12px;font-weight:850;letter-spacing:.35px}
+.payment-mode-pill.mode-upi{background:linear-gradient(110deg,#e8f2ff,#e8f8f2);border-color:#cce4f5;color:#1769a8}
+.payment-mode-pill.mode-neft{background:linear-gradient(110deg,#eeeaff,#e9f1ff);border-color:#dcd4fb;color:#6550b2}
+.payment-mode-pill.mode-cheque{background:linear-gradient(110deg,#fff5e7,#fff0e8);border-color:#f3dfc4;color:#a66a25}
+.payment-mode-pill.mode-cash{background:linear-gradient(110deg,#e8f8ee,#f1f9df);border-color:#d1ebd4;color:#26784e}
+@media(max-width:520px){.payment-mode-pill{font-size:12px;padding:7px 11px}}
