@@ -8,7 +8,33 @@
  function pane(name){activePane=name;document.querySelectorAll('[data-staff-tab]').forEach(b=>b.classList.toggle('active',b.dataset.staffTab===name));document.querySelectorAll('.staff-pane').forEach(s=>s.hidden=s.id!=='staff-'+name);if(name==='attendance')renderAttendance();if(name==='leaves')renderLeaves();if(name==='payroll')renderPayroll();}
  document.querySelectorAll('[data-staff-tab]').forEach(b=>b.addEventListener('click',()=>pane(b.dataset.staffTab)));
  async function fetchRows(table,order='created_at'){const {data,error}=await db.from(table).select('*').order(order,{ascending:false});if(error)throw error;return data||[];}
- window.loadStaffData=async function(){if(!db)return;try{[staff,attendance,leaves,payroll,payments]=await Promise.all([fetchRows('staff','created_at'),fetchRows('attendance','attendance_date'),fetchRows('staff_leaves','start_date'),fetchRows('payroll','period_start'),fetchRows('salary_payments','payment_date')]);renderDirectory();if(activePane==='attendance')renderAttendance();if(activePane==='leaves')renderLeaves();if(activePane==='payroll')renderPayroll();}catch(e){console.error('Staff data load:',e);notify('Could not load Staff Management: '+e.message);}};
+ window.loadStaffData=async function(){if(!db)return;try{[staff,attendance,leaves,payroll,payments]=await Promise.all([fetchRows('staff','created_at'),fetchRows('attendance','attendance_date'),fetchRows('staff_leaves','start_date'),fetchRows('payroll','period_start'),fetchRows('salary_payments','payment_date')]);renderDirectory();renderStaffOverview();if(activePane==='attendance')renderAttendance();if(activePane==='leaves')renderLeaves();if(activePane==='payroll')renderPayroll();}catch(e){console.error('Staff data load:',e);notify('Could not load Staff Management: '+e.message);}};
+ 
+ function renderStaffOverview(){
+  const active=staff.filter(s=>s.is_active);
+  const date=today();
+  const todays=attendance.filter(a=>a.attendance_date===date&&active.some(s=>s.id===a.staff_id));
+  const count=status=>todays.filter(a=>a.status===status).length;
+  const onLeave=new Set(leaves.filter(l=>l.status==='approved'&&l.start_date<=date&&l.end_date>=date).map(l=>l.staff_id).filter(id=>active.some(s=>s.id===id)));
+  const pending=leaves.filter(l=>l.status==='pending'&&active.some(s=>s.id===l.staff_id)).length;
+  const set=(id,value)=>{const el=$(id);if(el)el.textContent=String(value);};
+  set('dashStaffActive',active.length);
+  set('dashStaffPresent',count('present'));
+  set('dashStaffAbsent',count('absent'));
+  set('dashStaffLeave',onLeave.size);
+  set('dashStaffPending',pending);
+  set('dashStaffPresentNote',todays.length+' attendance entr'+(todays.length===1?'y':'ies')+' recorded');
+  set('dashStaffAbsentNote',count('absent')+' marked absent');
+  const note=$('dashStaffNote');
+  if(note)note.textContent='Today: '+todays.length+' of '+active.length+' active staff have attendance entries. Staff without an entry are shown as not marked, not absent.';
+ }
+ window.openStaffOverview=function(section){
+  if(typeof window.tab==='function')window.tab('staff');
+  pane(section||'directory');
+  const target=$('staff');
+  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+
  function staffName(id){return staff.find(s=>s.id===id)?.full_name||'Unknown staff';}
  function renderDirectory(){$('staffDirectoryList').innerHTML=staff.length?staff.map(s=>'<article class="record"><div class="staff-record-top"><b>'+esc(s.full_name)+'</b><span class="staff-state '+(s.is_active?'active':'inactive')+'">'+(s.is_active?'Active':'Inactive')+'</span></div><small>'+esc(s.staff_code)+' · '+(s.salary_type==='monthly'?'Monthly':'Daily')+' · '+money(s.salary_amount)+(s.phone?' · '+esc(s.phone):'')+'</small><div class="rowactions"><button class="secondary" data-edit-staff="'+s.id+'">Edit</button><button class="secondary" data-toggle-staff="'+s.id+'">'+(s.is_active?'Archive':'Reactivate')+'</button></div></article>').join(''):'<p class="muted">No staff added yet. Use Add staff to create the first profile.</p>';}
  function dialog(title,fields,onSave){const dlg=$('dlg'),form=$('form');$('dt').textContent=title;$('fields').innerHTML=fields;form.onsubmit=async e=>{e.preventDefault();const values=Object.fromEntries(new FormData(form));try{await onSave(values);dlg.close();await window.loadStaffData();}catch(err){notify(err.message||String(err));}};dlg.showModal();}
