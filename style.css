@@ -316,3 +316,28 @@ dialog .actions{background:#ffffffed;border-top-color:#e8edf7}
 .payment-mode-pill.mode-cheque{background:linear-gradient(110deg,#fff5e7,#fff0e8);border-color:#f3dfc4;color:#a66a25}
 .payment-mode-pill.mode-cash{background:linear-gradient(110deg,#e8f8ee,#f1f9df);border-color:#d1ebd4;color:#26784e}
 @media(max-width:520px){.payment-mode-pill{font-size:12px;padding:7px 11px}}
+
+
+/* Ledger: modern, separate balance summary cards */
+.ledger-summary-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 15px;padding:19px 21px;border:1px solid #dce9f6;border-radius:19px;background:linear-gradient(115deg,#edf5ff,#f3f0ff 58%,#eaf9f5)}
+.ledger-summary-head h3{margin:3px 0 1px;font-size:21px;letter-spacing:-.4px;color:#172f50}
+.ledger-summary-head p{margin:0;color:#718398;font-size:13px}
+.ledger-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.3px;color:#52739a}
+.ledger-summary-mark{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:#fff;color:#3267e9;font-size:25px;font-weight:850;box-shadow:0 5px 15px #315fd21a}
+.ledger-balance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.ledger-balance-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:146px;overflow:hidden;padding:17px;border:1px solid transparent;border-radius:18px;box-shadow:0 7px 19px #203b5a0c}
+.ledger-balance-card:after{content:"";position:absolute;width:105px;height:105px;right:-34px;bottom:-48px;border-radius:50%;background:#ffffff70}
+.ledger-card-icon{display:grid;place-items:center;width:34px;height:34px;margin-bottom:12px;border-radius:11px;background:#ffffffb8;font-size:18px;font-weight:850}
+.ledger-balance-card small{font-size:12px;font-weight:750;letter-spacing:.2px;color:#52677e}
+.ledger-balance-card strong{z-index:1;margin:5px 0 3px;font-size:clamp(20px,3vw,27px);font-weight:850;letter-spacing:-.8px;overflow-wrap:anywhere;color:#18324d}
+.ledger-balance-card em{font-size:11px;font-style:normal;color:#64788c}
+.ledger-opening{background:linear-gradient(145deg,#eaf3ff,#dceaff);border-color:#d2e3fb}
+.ledger-opening .ledger-card-icon{color:#3267e9}
+.ledger-invoices{background:linear-gradient(145deg,#fff4e8,#ffe8d4);border-color:#f7dfc8}
+.ledger-invoices .ledger-card-icon{color:#d77a28}
+.ledger-payments{background:linear-gradient(145deg,#e8faf5,#d8f4eb);border-color:#cceee2}
+.ledger-payments .ledger-card-icon{color:#159477}
+.ledger-closing{background:linear-gradient(145deg,#f0ebff,#e5ddff);border-color:#ded3fb}
+.ledger-closing .ledger-card-icon{color:#7954d6}
+.ledger-formula{margin:14px 2px 0;padding:11px 13px;border-radius:12px;background:#f5f8fc;color:#718398;font-size:12px;text-align:center}
+@media(max-width:420px){.ledger-balance-grid{gap:9px}.ledger-balance-card{min-height:137px;padding:13px;border-radius:15px}.ledger-balance-card strong{font-size:19px}.ledger-summary-head{padding:16px}.ledger-summary-head h3{font-size:19px}}
