@@ -51,7 +51,23 @@ function open(t,id){editing={t,id};let x=id?data[t].find(a=>a.id===id):{};$('dt'
 window.edit=open;
 document.addEventListener('click',e=>{const wrap=$('paymentModeSelect');if(!wrap)return;const trigger=e.target.closest('.payment-mode-trigger');if(trigger&&wrap.contains(trigger)){const menu=wrap.querySelector('.payment-mode-options');menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));return}const option=e.target.closest('[data-mode-option]');if(option&&wrap.contains(option)){const value=option.dataset.modeOption;$('paymentModeValue').value=value;wrap.querySelector('.payment-mode-trigger').innerHTML=paymentModeMarkup(value)+'<span class="payment-mode-chevron">▾</span>';wrap.querySelector('.payment-mode-trigger').setAttribute('aria-expanded','false');wrap.querySelectorAll('[data-mode-option]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.modeOption===value));b.querySelector('.payment-mode-check').textContent=b.dataset.modeOption===value?'✓':''});wrap.querySelector('.payment-mode-options').hidden=true;return}if(!wrap.contains(e.target)){const menu=wrap.querySelector('.payment-mode-options');if(menu)menu.hidden=true;const btn=wrap.querySelector('.payment-mode-trigger');if(btn)btn.setAttribute('aria-expanded','false')}} ,true);
 $('cancel').onclick=()=>$('dlg').close();
-window.del=async(t,id)=>{if(!confirm('Delete this record?'))return;if(t==='vendors'&&(data.invoices.some(x=>x.vendor_id===id)||data.payments.some(x=>x.vendor_id===id)))return alert('Delete linked invoices and payments first.');let {error}=await db.from(t).delete().eq('id',id);if(error)alert(error.message);else await load()};
+window.del=async(t,id)=>{
+ if(!['vendors','invoices','payments'].includes(t)||!id)return;
+ if(!confirm('Delete this record?'))return;
+ if(t==='vendors'&&(data.invoices.some(x=>x.vendor_id===id)||data.payments.some(x=>x.vendor_id===id)))return alert('Delete linked invoices and payments first.');
+ try{
+  const {data:deleted,error}=await db.from(t).delete().eq('id',id).select('id');
+  if(error){alert('Could not delete '+(t==='payments'?'payment':t.slice(0,-1))+': '+error.message);return}
+  if(!deleted||deleted.length===0){
+   alert('No record was deleted. Supabase may be blocking DELETE for this account. Check the DELETE permission / RLS policy for the '+t+' table.');
+   await load();
+   return;
+  }
+  await load();
+ }catch(error){
+  alert('Delete failed: '+(error?.message||String(error)));
+ }
+};
 $('form').onsubmit=async e=>{e.preventDefault();let obj=Object.fromEntries(new FormData(e.target));for(let k of ['amount','opening_balance'])if(k in obj)obj[k]=Number(obj[k]||0);if(editing.t==='payments'&&!['UPI','NEFT','CHEQUE','CASH'].includes(String(obj.mode||'').toUpperCase()))return alert('Please choose a payment mode.');if(editing.t==='invoices'){const days=Number(obj.due_days);if(!obj.invoice_date||!obj.due_days||!Number.isInteger(days)||days<1)return alert('Please enter a valid Due days value of at least 1.');obj.due_date=addDaysToDate(obj.invoice_date,days);if(!obj.due_date)return alert('Please enter a valid invoice date and due days.');delete obj.due_days;}let q=editing.id?db.from(editing.t).update(obj).eq('id',editing.id):db.from(editing.t).insert(obj);let {error}=await q;if(error)alert(error.message);else{$('dlg').close();await load()}};
 async function load(){ $('status').textContent='Syncing…';for(let t of Object.keys(data)){let r=await db.from(t).select('*').order('created_at');if(r.error){$('status').textContent='Sync issue';alert(r.error.message);return}data[t]=r.data||[]}render();renderVendorDues();if(window.loadStaffData)await window.loadStaffData();$('status').textContent='Connected · Synced'}
 
