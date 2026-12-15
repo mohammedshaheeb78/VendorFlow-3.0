@@ -16,7 +16,7 @@ function renderVendorDues(){
  const host=$('vendorDuesList');if(!host)return;
  const today=localDateKey(),cutoff=new Date();cutoff.setDate(cutoff.getDate()+7);const limit=localDateKey(cutoff);
  const items=data.invoices.map(x=>({...x,_dueKey:String(x.due_date||'').slice(0,10),_vendor:data.vendors.find(v=>v.id===x.vendor_id)}))
-  .filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x._dueKey)&&x._dueKey<=limit&&x._vendor&&bal(x._vendor)>0)
+  .filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x._dueKey)&&x._dueKey<=limit&&x._vendor&&bal(x._vendor)>0)
   .sort((a,b)=>a._dueKey.localeCompare(b._dueKey));
  if(!items.length){host.innerHTML='<p class="vendor-dues-empty">No outstanding invoices due in the next 7 days.</p>';return}
  host.innerHTML=items.map(x=>{const delta=dayDifference(today,x._dueKey);const overdue=delta<0;const dueToday=delta===0;const status=overdue?'Overdue':dueToday?'Due today':'Upcoming';const cls=overdue?'overdue':dueToday?'due-today':'due-soon';return '<article class="vendor-due-row"><div class="vendor-due-main"><strong>'+esc(x._vendor.name)+'</strong><span>'+esc(x.invoice_no||'Invoice')+' · Invoice '+esc(dateLabel(x.invoice_date))+' · Due '+esc(dateLabel(x._dueKey))+'</span><span class="credit-period-pill">'+esc(creditPeriodLabel(x))+'</span></div><div class="vendor-due-side"><b>'+cash(x.amount)+'</b><span class="vendor-due-status '+cls+'">'+status+'</span></div></article>'}).join('');
