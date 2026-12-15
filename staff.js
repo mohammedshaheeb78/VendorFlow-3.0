@@ -109,4 +109,45 @@
  });
 
 
+
+ // Flexible salary instalments and separate cash-advance ledger.
+ let cashAdvances=[],advanceRepayments=[],salaryPayouts=[];
+ async function loadExtraCompensation(){
+  [cashAdvances,advanceRepayments,salaryPayouts]=await Promise.all([
+   fetchRows('staff_cash_advances','advance_date'),
+   fetchRows('staff_cash_advance_repayments','recovery_date'),
+   fetchRows('staff_salary_payouts','payment_date')
+  ]);
+ }
+ const originalLoadStaffData=window.loadStaffData;
+ window.loadStaffData=async function(){
+  await originalLoadStaffData();
+  try{await loadExtraCompensation();if(activePane==='payroll')renderExtraCompensation();}
+  catch(e){console.error('Compensation ledger:',e);notify('Payroll loaded, but advance/payout records could not be loaded: '+e.message);}
+ };
+ function outstandingAdvance(a){return round2(Number(a.amount)-advanceRepayments.filter(r=>r.advance_id===a.id).reduce((n,r)=>n+Number(r.amount),0));}
+ function renderExtraCompensation(){
+  const host=$('advancePayoutSummary');if(!host)return;
+  host.innerHTML='<h4>Cash advances outstanding</h4>'+
+   (cashAdvances.filter(a=>outstandingAdvance(a)>.009).map(a=>'<article class="record"><b>'+esc(staffName(a.staff_id))+' · '+money(outstandingAdvance(a))+' outstanding</b><small>Advance '+money(a.amount)+' · '+esc(a.advance_date)+(a.note?' · '+esc(a.note):'')+'</small></article>').join('')||'<p class="muted">No outstanding cash advances.</p>')+
+   '<h4>Salary instalments recorded</h4>'+
+   (salaryPayouts.slice().sort((a,b)=>b.payment_date.localeCompare(a.payment_date)).map(p=>'<article class="record"><b>'+esc(staffName(p.staff_id))+' · '+money(p.amount)+'</b><small>'+esc(p.payment_date)+' · Salary month '+esc(p.salary_month)+(p.payment_method?' · '+esc(p.payment_method):'')+'</small></article>').join('')||'<p class="muted">No salary instalments recorded yet.</p>');
+ }
+ $('recordSalaryPayout').onclick=()=>{
+  const active=staff.filter(s=>s.is_active);if(!active.length)return notify('Add active staff first.');
+  dialog('Record salary instalment',select('staff_id','Staff',active.map(s=>[s.id,s.full_name]))+input('payment_date','Payment date','date',today())+input('salary_month','Salary month','month',ymNow())+input('amount','Amount','number','','min="0.01" step="0.01"')+select('payment_method','Payment method',[['cash','Cash'],['bank','Bank transfer'],['upi','UPI'],['cheque','Cheque']],'cash')+'<label>Note (optional)<textarea name="note" rows="2"></textarea></label>',async v=>{
+   const amount=Number(v.amount);if(!Number.isFinite(amount)||amount<=0)throw Error('Enter an amount greater than zero.');
+   const {error}=await db.from('staff_salary_payouts').insert({staff_id:v.staff_id,payment_date:v.payment_date,salary_month:v.salary_month+'-01',amount:round2(amount),payment_method:v.payment_method,note:v.note||null});
+   if(error)throw error;
+  });
+ };
+ $('recordCashAdvance').onclick=()=>{
+  const active=staff.filter(s=>s.is_active);if(!active.length)return notify('Add active staff first.');
+  dialog('Give cash advance',select('staff_id','Staff',active.map(s=>[s.id,s.full_name]))+input('advance_date','Date given','date',today())+input('amount','Cash advance amount','number','','min="0.01" step="0.01"')+'<label>Note (optional)<textarea name="note" rows="2"></textarea></label><p class="muted">This is separate from salary instalments. It can exceed monthly salary and is not deducted until a recovery is recorded.</p>',async v=>{
+   const amount=Number(v.amount);if(!Number.isFinite(amount)||amount<=0)throw Error('Enter an amount greater than zero.');
+   const {error}=await db.from('staff_cash_advances').insert({staff_id:v.staff_id,advance_date:v.advance_date,amount:round2(amount),note:v.note||null});
+   if(error)throw error;
+  });
+ };
+
 })();
