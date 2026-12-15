@@ -83,7 +83,7 @@
   </main>
 
   <script src="./config.js?v=20261215-1"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.min.js"></script>
 
   <script>
   (async function () {
@@ -267,6 +267,30 @@
       });
 
       message.textContent = "Ready to sign in.";
+
+      // Try passkey authentication automatically when the login page opens.
+      // If the browser has no usable passkey or the user cancels, keep password
+      // login and the manual passkey button available.
+      if (!sessionData.session && params.get("type") !== "recovery" &&
+          !passkeyButton.hidden) {
+        button.disabled = true;
+        passkeyButton.disabled = true;
+        document.getElementById("email").disabled = true;
+        document.getElementById("password").disabled = true;
+        message.textContent = "Checking for a saved passkey...";
+        try {
+          const { error: automaticPasskeyError } =
+            await supabase.auth.signInWithPasskey();
+          if (automaticPasskeyError) throw automaticPasskeyError;
+          await unlockAndContinue(false);
+        } catch (automaticPasskeyError) {
+          button.disabled = false;
+          passkeyButton.disabled = false;
+          document.getElementById("email").disabled = false;
+          document.getElementById("password").disabled = false;
+          message.textContent = "Ready to sign in. You can use your passkey or password.";
+        }
+      }
     } catch (error) {
       message.textContent = "Login setup error: " + error.message;
       console.error(error);
