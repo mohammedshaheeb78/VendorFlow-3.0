@@ -10,7 +10,25 @@
 <div id="app">
 <nav aria-label="Main navigation"><button class="active" data-tab="dashboard">Overview</button><button data-tab="vendors">Vendors</button><button data-tab="invoices">Invoices</button><button data-tab="payments">Payments</button><button data-tab="ledger">Ledger</button><button data-tab="staff">Staff</button></nav>
 <section id="dashboard" class="view"><div class="dashboard-hero"><div><h2>Your business, in flow.</h2><p>A clear view of vendors, payments and what needs your attention.</p></div><span class="hero-tag">✦ Workspace overview</span></div><div class="stats"><article><span>Total vendors</span><b id="vc">0</b><small>In your workspace</small></article><article><span>Invoices</span><b id="ic">0</b><small>Recorded invoices</small></article><article><span>Payments</span><b id="pc">0</b><small>Recorded payments</small></article><article class="highlight"><span>Total outstanding</span><b id="due">₹0.00</b><small>Opening balance + invoices − payments</small></article></div>
-<div class="charts"><article class="chart-card"><h3>Monthly activity</h3><p class="muted">Invoice and payment totals for recent months</p><div id="activityChart" class="bar-chart"></div><div class="legend"><span><i class="invoice-dot"></i> Invoices</span><span><i class="payment-dot"></i> Payments</span></div></article><article class="chart-card"><h3>Top outstanding vendors</h3><p class="muted">Vendors with the largest balances</p><div id="vendorChart"></div></article></div><p class="sync-note">✓ Changes sync through the cloud when this phone is online.</p></section>
+<div class="charts"><article class="chart-card"><h3>Monthly activity</h3><p class="muted">Invoice and payment totals for recent months</p><div id="activityChart" class="bar-chart"></div><div class="legend"><span><i class="invoice-dot"></i> Invoices</span><span><i class="payment-dot"></i> Payments</span></div></article><article class="chart-card"><h3>Top outstanding vendors</h3><p class="muted">Vendors with the largest balances</p><div id="vendorChart"></div></article></div>
+<section id="staffOverview" class="staff-overview" aria-labelledby="staffOverviewTitle">
+ <div class="staff-overview-head">
+  <div><span class="staff-eyebrow">YOUR TEAM</span><h3 id="staffOverviewTitle">Staff overview</h3><p>A quick look at your team's day.</p></div>
+  <button class="staff-view-all" type="button" onclick="openStaffOverview('directory')">View all staff <span aria-hidden="true">→</span></button>
+ </div>
+ <div class="staff-overview-grid">
+  <button class="staff-metric staff-metric-blue" type="button" onclick="openStaffOverview('directory')"><span class="staff-metric-icon">♙</span><span class="staff-metric-label">Active staff</span><strong id="dashStaffActive">—</strong><small>In your directory</small></button>
+  <button class="staff-metric staff-metric-green" type="button" onclick="openStaffOverview('attendance')"><span class="staff-metric-icon">✓</span><span class="staff-metric-label">Present today</span><strong id="dashStaffPresent">—</strong><small id="dashStaffPresentNote">Attendance entries</small></button>
+  <button class="staff-metric staff-metric-coral" type="button" onclick="openStaffOverview('attendance')"><span class="staff-metric-icon">◷</span><span class="staff-metric-label">Absent today</span><strong id="dashStaffAbsent">—</strong><small id="dashStaffAbsentNote">Recorded as absent</small></button>
+  <button class="staff-metric staff-metric-violet" type="button" onclick="openStaffOverview('leaves')"><span class="staff-metric-icon">▣</span><span class="staff-metric-label">On approved leave</span><strong id="dashStaffLeave">—</strong><small>Today</small></button>
+ </div>
+ <div class="staff-overview-footer">
+  <div><span class="staff-pending-dot"></span><span><strong id="dashStaffPending">—</strong> pending leave approvals</span></div>
+  <button type="button" onclick="openStaffOverview('leaves')">Review leaves →</button>
+ </div>
+ <p class="staff-overview-note" id="dashStaffNote">Live summary from your private Staff records. Staff without an attendance entry are not counted as absent.</p>
+</section>
+<p class="sync-note">✓ Changes sync through the cloud when this phone is online.</p></section>
 <section id="vendors" class="view" hidden><div class="section-heading"><h2>Vendors</h2><button onclick="add('vendors')" class="primary">＋ Add vendor</button></div><div id="vendorsList"></div></section>
 <section id="invoices" class="view" hidden><div class="section-heading"><h2>Invoices</h2><button onclick="add('invoices')" class="primary">＋ Add invoice</button></div><div id="invoicesList"></div></section>
 <section id="payments" class="view" hidden><div class="section-heading"><h2>Payments</h2><button onclick="add('payments')" class="primary">＋ Add payment</button></div><div id="paymentsList"></div></section>
