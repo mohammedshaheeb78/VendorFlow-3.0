@@ -299,3 +299,10 @@ dialog .actions{background:#ffffffed;border-top-color:#e8edf7}
 .vendor-due-status.due-soon{background:#eaf3ff;color:#3267b6}
 .vendor-dues-empty{margin:0;padding:14px;border:1px dashed #dbe5ef;border-radius:12px;color:#718398;background:#fbfdff;font-size:13px}
 @media(max-width:520px){.vendor-dues{padding:16px 13px}.vendor-dues h3{font-size:18px}.vendor-due-row{padding:12px 11px;gap:8px}.vendor-due-side b{font-size:12px}}
+
+
+/* Highlight invoice credit period consistently on dashboard and invoice records */
+.credit-period-wrap{margin:10px 0 2px}
+.credit-period-pill{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;padding:7px 11px;border:1px solid #c9d8ff;border-radius:10px;background:linear-gradient(110deg,#edf2ff,#e4f8f5);color:#304eaa;font-size:13px;font-weight:850;letter-spacing:.1px;overflow-wrap:anywhere;box-shadow:inset 3px 0 0 #6b70e8}
+.vendor-due-main .credit-period-pill{margin-top:5px;font-size:12px;padding:6px 10px}
+@media(max-width:520px){.credit-period-pill{font-size:12px;padding:7px 9px}.vendor-due-main .credit-period-pill{font-size:11px}}

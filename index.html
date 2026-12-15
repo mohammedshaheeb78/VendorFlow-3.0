@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b67"><title>VendorFlow 3.1</title><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css?v=20261215-7"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b67"><title>VendorFlow 3.1</title><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css?v=20261215-8"></head>
 <body><header><div><h1>VendorFlow</h1><p>Vendor balance manager</p></div><div class="head-actions"><span id="status" class="status">Not connected</span><button id="logout" class="ghost" hidden>Lock</button></div></header>
 <main><section id="setup" class="panel setup"><div class="brand-mark">VF</div><h2>Connect your workspace</h2><p class="muted">Enter these details once on this phone. VendorFlow will remember the connection.</p>
 <label>Supabase Project URL<input id="url" autocomplete="url" placeholder="https://your-project.supabase.co"></label>
@@ -12,7 +12,7 @@
 <section id="dashboard" class="view"><div class="dashboard-hero"><div><h2>Your business, in flow.</h2><p>A clear view of vendors, payments and what needs your attention.</p></div><span class="hero-tag">✦ Workspace overview</span></div><div class="stats"><article><span>Total vendors</span><b id="vc">0</b><small>In your workspace</small></article><article><span>Invoices</span><b id="ic">0</b><small>Recorded invoices</small></article><article><span>Payments</span><b id="pc">0</b><small>Recorded payments</small></article><article class="highlight"><span>Total outstanding</span><b id="due">₹0.00</b><small>Opening balance + invoices − payments</small></article></div>
 <div class="charts"><article class="chart-card"><h3>Monthly activity</h3><p class="muted">Invoice and payment totals for recent months</p><div id="activityChart" class="bar-chart"></div><div class="legend"><span><i class="invoice-dot"></i> Invoices</span><span><i class="payment-dot"></i> Payments</span></div></article><article class="chart-card"><h3>Top outstanding vendors</h3><p class="muted">Vendors with the largest balances</p><div id="vendorChart"></div></article></div>
 <section id="upcomingVendorDues" class="vendor-dues" aria-labelledby="vendorDuesTitle">
- <div class="vendor-dues-head"><div><span class="vendor-dues-eyebrow">PAYMENT REMINDERS</span><h3 id="vendorDuesTitle">Invoice due reminders</h3><p>Shows days until due, days overdue, and the invoice-to-due period.</p></div></div>
+ <div class="vendor-dues-head"><div><span class="vendor-dues-eyebrow">PAYMENT REMINDERS</span><h3 id="vendorDuesTitle">Invoice due reminders</h3><p>Highlights each invoice credit period, calculated from invoice date to due date.</p></div></div>
  <div id="vendorDuesList" class="vendor-dues-list"><p class="muted">Loading vendor due dates…</p></div>
 </section>
 <section id="staffOverview" class="staff-overview" aria-labelledby="staffOverviewTitle">
@@ -47,4 +47,4 @@
 </section>
 </div></main>
 <dialog id="dlg"><form id="form"><h2 id="dt"></h2><div id="fields"></div><div class="actions"><button type="button" id="cancel" class="secondary">Cancel</button><button class="primary">Save record</button></div></form></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./app.js?v=20261215-10"></script><script src="./staff.js"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./app.js?v=20261215-11"></script><script src="./staff.js"></script></body></html>
