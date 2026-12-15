@@ -47,6 +47,8 @@
       font-weight: bold;
     }
     button:disabled { opacity: .6; }
+    #passkeyButton { background: #0f766e; }
+    #passkeyButton[hidden] { display: none; }
     #message { margin-top: 16px; overflow-wrap: anywhere; }
     a { color: #2563eb; text-decoration: none; }
   </style>
@@ -74,6 +76,7 @@
              autocomplete="current-password" required>
 
       <button id="loginButton" type="submit">Sign in</button>
+      <button id="passkeyButton" type="button" hidden>Use passkey (fingerprint / face / screen lock)</button>
     </form>
 
     <p id="message" role="status">Loading login...</p>
@@ -87,6 +90,7 @@
     const message = document.getElementById("message");
     const form = document.getElementById("loginForm");
     const button = document.getElementById("loginButton");
+    const passkeyButton = document.getElementById("passkeyButton");
     const forgot = document.getElementById("forgotPassword");
     const resetSection = document.getElementById("resetSection");
     const resetPassword = document.getElementById("resetPassword");
@@ -105,7 +109,46 @@
         throw new Error("Workspace connection missing. Open VendorFlow setup first.");
       }
 
-      const supabase = window.supabase.createClient(url, key);
+      const supabase = window.supabase.createClient(url, key, {
+        auth: { experimental: { passkey: true } }
+      });
+
+      if (window.isSecureContext && window.PublicKeyCredential &&
+          typeof supabase.auth.signInWithPasskey === "function") {
+        passkeyButton.hidden = false;
+      }
+
+      async function unlockAndContinue(offerPasskeySetup) {
+        message.textContent = "Checking administrator access...";
+        const { data, error: functionError } =
+          await supabase.functions.invoke("unlock");
+
+        if (functionError || !data?.ok) {
+          await supabase.auth.signOut();
+          throw new Error(data?.error || functionError?.message || "Access denied.");
+        }
+
+        const { error: refreshError } = await supabase.auth.refreshSession();
+        if (refreshError) throw refreshError;
+
+        if (offerPasskeySetup && window.PublicKeyCredential &&
+            typeof supabase.auth.registerPasskey === "function") {
+          try {
+            const { data: savedPasskeys } = await supabase.auth.passkey.list();
+            if (!savedPasskeys?.length && confirm(
+              "Set up passkey sign-in on this device? You can use fingerprint, face unlock, or your Android screen lock. Password login will remain available."
+            )) {
+              const { error: passkeyError } = await supabase.auth.registerPasskey();
+              if (passkeyError) throw passkeyError;
+              message.textContent = "Passkey saved. Opening VendorFlow...";
+            }
+          } catch (passkeyError) {
+            message.textContent = "Passkey setup was not completed. You can still use your password. Opening VendorFlow...";
+          }
+        }
+
+        location.replace("./index.html");
+      }
 
       function showPasswordForm() {
         resetSection.hidden = false;
@@ -190,6 +233,19 @@
         }
       });
 
+      passkeyButton.addEventListener("click", async () => {
+        passkeyButton.disabled = true;
+        message.textContent = "Waiting for your device passkey...";
+        try {
+          const { error } = await supabase.auth.signInWithPasskey();
+          if (error) throw error;
+          await unlockAndContinue(false);
+        } catch (error) {
+          message.textContent = error.message || "Passkey sign-in was not completed.";
+          passkeyButton.disabled = false;
+        }
+      });
+
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         button.disabled = true;
@@ -203,24 +259,7 @@
 
           if (error) throw error;
 
-          message.textContent = "Checking administrator access...";
-
-          const { data, error: functionError } =
-            await supabase.functions.invoke("unlock");
-
-          if (functionError || !data?.ok) {
-            await supabase.auth.signOut();
-            throw new Error(
-              data?.error || functionError?.message || "Access denied."
-            );
-          }
-
-          const { error: refreshError } =
-            await supabase.auth.refreshSession();
-
-          if (refreshError) throw refreshError;
-
-          location.replace("./index.html");
+          await unlockAndContinue(true);
         } catch (error) {
           message.textContent = error.message;
           button.disabled = false;
