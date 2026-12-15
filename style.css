@@ -705,3 +705,121 @@ html[data-theme="light"] .view:not(#dashboard){
   border-color:var(--vf-card-border);
   color:var(--vf-card-text);
 }
+
+
+/* VendorFlow theme repair: explicit surfaces for every custom dashboard, ledger and badge component. */
+:root{
+ --vf-surface-1:#ffffff;--vf-surface-2:#f4f8ff;--vf-surface-3:#eaf2ff;
+ --vf-copy:#19324b;--vf-copy-muted:#536b84;--vf-copy-heading:#122b45;
+ --vf-outline:#d9e5f1;--vf-accent-blue:#3267e9;--vf-accent-teal:#168d80;
+ --vf-accent-violet:#7652c8;--vf-accent-amber:#a96a1c;--vf-accent-coral:#b64e48;
+}
+html[data-theme="light"]{
+ --vf-surface-1:#ffffff;--vf-surface-2:#f4f8ff;--vf-surface-3:#eaf2ff;
+ --vf-copy:#19324b;--vf-copy-muted:#536b84;--vf-copy-heading:#122b45;
+ --vf-outline:#d9e5f1;
+}
+html[data-theme="dark"]{
+ --vf-surface-1:#192a3d;--vf-surface-2:#20344b;--vf-surface-3:#263d57;
+ --vf-copy:#e5eef9;--vf-copy-muted:#c0cede;--vf-copy-heading:#f5f8ff;
+ --vf-outline:#3b526b;
+}
+/* Dashboard sections that were previously left with hard-coded light gradients. */
+html[data-theme="dark"] .staff-overview{
+ background:linear-gradient(145deg,#1b2e43 0%,#20334b 58%,#292b49 100%);
+ border-color:#405772;color:var(--vf-copy);box-shadow:0 12px 28px #0004;
+}
+html[data-theme="dark"] .staff-overview-head h3,
+html[data-theme="dark"] .staff-overview-head p,
+html[data-theme="dark"] .staff-overview-note{color:var(--vf-copy-muted)}
+html[data-theme="dark"] .staff-overview-head h3{color:var(--vf-copy-heading)}
+html[data-theme="dark"] .staff-eyebrow{color:#91b8ff}
+html[data-theme="dark"] .staff-view-all,
+html[data-theme="dark"] .staff-overview-footer button{color:#9bc6ff}
+html[data-theme="dark"] .staff-overview-footer{
+ background:linear-gradient(110deg,#263b56,#29334d);
+ border:1px solid #405772;color:#e2ebf8;
+}
+html[data-theme="dark"] .staff-pending-dot{background:#ffc15c;box-shadow:0 0 0 4px #ffc15c24}
+/* Keep the staff metrics colourful, but use dark tinted surfaces in dark mode. */
+html[data-theme="dark"] .staff-metric-blue{background:linear-gradient(145deg,#203e62,#234d70);border-color:#42658b;color:#eaf4ff}
+html[data-theme="dark"] .staff-metric-green{background:linear-gradient(145deg,#1c4947,#205b52);border-color:#36786c;color:#e8fff8}
+html[data-theme="dark"] .staff-metric-coral{background:linear-gradient(145deg,#573943,#654047);border-color:#89545b;color:#fff0ed}
+html[data-theme="dark"] .staff-metric-violet{background:linear-gradient(145deg,#3b345e,#4b3c70);border-color:#67558e;color:#f4efff}
+html[data-theme="dark"] .staff-metric-label,
+html[data-theme="dark"] .staff-metric small{color:#d5e2f2}
+html[data-theme="dark"] .staff-metric strong{color:#fff}
+/* Ledger transaction rows, formula strip, count and empty state. */
+html[data-theme="dark"] .ledger-transaction-row,
+html[data-theme="dark"] .ledger-transaction-row.opening-row{
+ background:linear-gradient(135deg,#20334a,#1a2b3e);
+ border-color:#40566f;color:var(--vf-copy);
+}
+html[data-theme="dark"] .ledger-transaction-row.is-invoice{border-left-color:#f0b66b}
+html[data-theme="dark"] .ledger-transaction-row.is-payment{border-left-color:#48c6a2}
+html[data-theme="dark"] .ledger-transaction-row.opening-row{border-left-color:#8baeff}
+html[data-theme="dark"] .ledger-transaction-date,
+html[data-theme="dark"] .ledger-transaction-info small{color:#c0cede}
+html[data-theme="dark"] .ledger-transaction-info strong{color:#f5f8ff}
+html[data-theme="dark"] .ledger-transaction-amount.credit{color:#ffd08b}
+html[data-theme="dark"] .ledger-transaction-amount.debit{color:#72e0bd}
+html[data-theme="dark"] .ledger-history-count{
+ background:#29486a;border:1px solid #45698f;color:#dcecff;
+}
+html[data-theme="dark"] .ledger-history-empty{
+ background:#20344b;border-color:#49617b;color:#c0cede;
+}
+html[data-theme="dark"] #ledgerList .record h3{
+ background:linear-gradient(110deg,#24476a,#3c3b69);color:#e7f2ff;
+}
+/* Invoice credit-period and payment-mode chips must never retain pale text on pale fills. */
+html[data-theme="dark"] .credit-period-pill{
+ background:linear-gradient(110deg,#35416f,#245b62);border-color:#6474bc;
+ color:#f3f5ff;box-shadow:inset 3px 0 0 #a99aff;
+}
+html[data-theme="dark"] .payment-mode-pill{
+ background:#29415b;border-color:#496681;color:#e5efff;
+}
+html[data-theme="dark"] .payment-mode-pill.mode-upi{background:#1d4b58;border-color:#327a83;color:#a9f0e2}
+html[data-theme="dark"] .payment-mode-pill.mode-neft{background:#403967;border-color:#655a99;color:#ded5ff}
+html[data-theme="dark"] .payment-mode-pill.mode-cheque{background:#59452c;border-color:#8a6a3d;color:#ffe0a8}
+html[data-theme="dark"] .payment-mode-pill.mode-cash{background:#24513f;border-color:#3d8062;color:#b8f2cd}
+/* Vendor reminders and payroll sub-panels. */
+html[data-theme="dark"] .vendor-dues{
+ background:linear-gradient(145deg,#1b2d42,#20364b);border-color:#405772;color:var(--vf-copy);
+}
+html[data-theme="dark"] .vendor-dues-head h3{color:#f5f8ff}
+html[data-theme="dark"] .vendor-dues-head p,
+html[data-theme="dark"] .vendor-dues-eyebrow{color:#c0cede}
+html[data-theme="dark"] .vendor-due-row{
+ background:linear-gradient(120deg,#24384e,#203348);border-color:#455b73;color:#e5eef9;
+}
+html[data-theme="dark"] .vendor-due-main strong,
+html[data-theme="dark"] .vendor-due-side strong{color:#f5f8ff}
+html[data-theme="dark"] .vendor-due-main small,
+html[data-theme="dark"] .vendor-due-side small{color:#c0cede}
+html[data-theme="dark"] .payroll-period{
+ background:linear-gradient(120deg,#263b59,#343454 58%,#20483f);border-color:#485e7c;color:#e5eef9;
+}
+html[data-theme="dark"] .payroll-period p,
+html[data-theme="dark"] .payroll-period label{color:#d0dced}
+html[data-theme="dark"] .payroll-summary{color:#e5eef9}
+html[data-theme="dark"] .payroll-summary span{color:#cbd8e8}
+/* Readable, coordinated light theme surfaces with restrained colour accents. */
+html[data-theme="light"] .staff-overview{
+ background:linear-gradient(145deg,#ffffff 0%,#f0f6ff 58%,#f5f0ff 100%);
+ border-color:#dce7f4;color:var(--vf-copy);
+}
+html[data-theme="light"] .staff-overview-head h3{color:#172f50}
+html[data-theme="light"] .staff-overview-head p,
+html[data-theme="light"] .staff-overview-note{color:#60758c}
+html[data-theme="light"] .ledger-transaction-row{background:linear-gradient(135deg,#fff,#f4f8ff);color:#19324b}
+html[data-theme="light"] .ledger-transaction-row.opening-row{background:linear-gradient(120deg,#edf4ff,#f5f2ff)}
+html[data-theme="light"] .ledger-history-count{background:#eaf1ff;color:#355caa}
+html[data-theme="light"] .credit-period-pill{background:linear-gradient(110deg,#e9efff,#e5f8f3);color:#304eaa}
+html[data-theme="light"] .vendor-due-row{background:linear-gradient(120deg,#fffaf0,#fff)}
+/* Avoid generic card rules washing out nested coloured metric tiles or semantic pills. */
+html[data-theme="dark"] .staff-state{background:#205342;color:#b8f4d8;border-color:#397e65}
+html[data-theme="dark"] .staff-state.inactive{background:#35465b;color:#d0dbea}
+html[data-theme="dark"] .danger{background:#572f38;color:#ffd0d0;border-color:#80505a}
+html[data-theme="dark"] .secondary{background:#2a4058;color:#e2edfa;border-color:#49627d}
