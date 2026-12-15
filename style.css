@@ -570,3 +570,40 @@ html[data-theme="dark"] .staff-state.inactive{background:#354052;color:#bac6d5}
 .theme-control select:focus{outline:2px solid #ffffff99;outline-offset:2px}
 .theme-control option{background:#fff;color:#172b40}
 @media(max-width:650px){.head-actions{flex-wrap:wrap;justify-content:flex-end}.theme-control{min-height:36px}.theme-control select{min-width:76px}}
+
+
+/* Dark theme: strengthen text contrast inside cards and summaries */
+html[data-theme="dark"] :is(.record,.chart-card,.panel,.view,.stats article,.staff-metric,.vendor-dues,.vendor-due-row,.ledger-history,.ledger-balance-card,.ledger-summary-head,.payroll-period,.payroll-summary span,.empty-state) :is(p,span,small,em,strong,b,i,label,td,th,dt,dd){
+  color:#d6e2f1;
+}
+html[data-theme="dark"] :is(.record,.chart-card,.panel,.view,.stats article,.staff-metric,.vendor-dues,.vendor-due-row,.ledger-history,.ledger-balance-card,.ledger-summary-head,.payroll-period,.payroll-summary span) :is(h2,h3,h4,strong,b){
+  color:#f3f7ff;
+}
+html[data-theme="dark"] :is(.record,.chart-card,.panel,.view,.stats article,.staff-metric,.vendor-dues,.vendor-due-row,.ledger-history,.ledger-balance-card,.ledger-summary-head,.payroll-period,.payroll-summary span) :is(.muted,.hint,.description,.subtitle,.eyebrow,.help-text){
+  color:#b8c8da;
+}
+html[data-theme="dark"] .ledger-balance-card small,
+html[data-theme="dark"] .ledger-balance-card em,
+html[data-theme="dark"] .ledger-summary-head p,
+html[data-theme="dark"] .ledger-eyebrow,
+html[data-theme="dark"] .ledger-transaction-date,
+html[data-theme="dark"] .ledger-transaction-info small,
+html[data-theme="dark"] .ledger-transaction-amount,
+html[data-theme="dark"] .ledger-transaction-balance{
+  color:#c2d1e2;
+}
+html[data-theme="dark"] .ledger-balance-card strong,
+html[data-theme="dark"] .ledger-summary-head h3,
+html[data-theme="dark"] .ledger-transaction-info strong{
+  color:#f4f8ff;
+}
+html[data-theme="dark"] .payroll-summary span,
+html[data-theme="dark"] .payroll-summary b{
+  color:#d5e2f1;
+}
+html[data-theme="dark"] .record a,
+html[data-theme="dark"] .chart-card a,
+html[data-theme="dark"] .panel a,
+html[data-theme="dark"] .view a{
+  color:#8fc8ff;
+}
