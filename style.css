@@ -401,3 +401,123 @@ button,input,select,textarea{ -webkit-tap-highlight-color:transparent }
 .ledger-transaction-amount.credit{color:#b87328}.ledger-transaction-amount.debit{color:#16866e}
 .ledger-history-empty{margin:0;padding:18px;border:1px dashed #d8e2ef;border-radius:12px;background:#fff;color:#74849a;text-align:center;font-size:13px}
 @media(max-width:560px){.ledger-history{padding:13px 10px}.ledger-transaction-head,.ledger-transaction-row{grid-template-columns:minmax(72px,.8fr) minmax(90px,1.25fr) minmax(84px,.9fr) minmax(84px,.9fr);gap:6px}.ledger-transaction-head{padding:0 6px 7px;font-size:9px;letter-spacing:0}.ledger-transaction-row{padding:10px 6px}.ledger-transaction-date,.ledger-transaction-info small{font-size:10px}.ledger-transaction-info strong,.ledger-transaction-amount,.ledger-transaction-balance{font-size:11px}}
+
+/* Responsive layout system: balanced phone, tablet and desktop layouts */
+:root{--vf-content-width:1320px;--vf-gutter:clamp(12px,2.2vw,28px)}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{min-width:320px}
+header{padding-left:max(16px,calc((100% - var(--vf-content-width))/2));padding-right:max(16px,calc((100% - var(--vf-content-width))/2));flex-wrap:wrap}
+main{width:min(100% - 32px,var(--vf-content-width));max-width:var(--vf-content-width);padding-left:0;padding-right:0}
+#app,.view,.panel,.staff-pane,.ledger-history,.ledger-balance-grid,.ledger-summary-head{min-width:0;max-width:100%}
+.view:not(#dashboard){overflow:hidden}
+nav{display:flex;align-items:stretch;gap:9px}
+nav button{flex:1 1 0;min-width:0;padding-inline:clamp(10px,1.4vw,20px)}
+.stats,.charts,.staff-overview-grid,.ledger-balance-grid,.payroll-summary{min-width:0}
+.stats article,.chart-card,.record,.staff-metric,.ledger-balance-card{min-width:0}
+.section-heading,.welcome,.dashboard-hero,.staff-overview-head,.vendor-dues-head,.ledger-summary-head,.ledger-history-heading{min-width:0}
+.section-heading>*,.welcome>*,.dashboard-hero>div,.staff-overview-head>div,.vendor-dues-head>div{min-width:0}
+input,select,textarea,button{max-width:100%}
+label{min-width:0}
+input,select,textarea{width:100%;min-width:0}
+.record,.record small,.record b,.staff-record-top,.payroll-record{overflow-wrap:anywhere}
+.rowactions{align-items:stretch}
+.rowactions button{min-width:0}
+.actions{flex-wrap:wrap}
+.actions button{min-width:110px}
+#ledgerList{min-width:0;width:100%}
+.ledger-history{width:100%;min-width:0}
+.ledger-transaction-table{min-width:0}
+.ledger-transaction-row>*{min-width:0}
+.ledger-transaction-info{overflow:hidden}
+.ledger-transaction-info strong,.ledger-transaction-info small{overflow-wrap:anywhere;word-break:break-word}
+.payroll-period,.payroll-actions,.payroll-summary{width:100%;min-width:0}
+.payroll-actions button{min-width:0}
+.staff-tabs{width:100%;min-width:0}
+.staff-tabs button{min-width:0}
+.vendor-due-row{min-width:0}
+@media(min-width:1100px){
+ main{margin-top:28px}
+ #vendorsList,#invoicesList,#paymentsList,#staffDirectoryList{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .charts{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr)}
+ .view:not(#dashboard){padding:28px}
+ .ledger-balance-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .ledger-balance-card{min-height:155px}
+ .ledger-transaction-head,.ledger-transaction-row{grid-template-columns:minmax(115px,.8fr) minmax(180px,1.7fr) minmax(125px,1fr) minmax(125px,1fr);gap:14px}
+}
+@media(min-width:700px) and (max-width:1099px){
+ main{width:calc(100% - 36px)}
+ #vendorsList,#invoicesList,#paymentsList,#staffDirectoryList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ledger-balance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:699px){
+ header{gap:10px;padding:13px 14px}
+ header>div:first-child{min-width:0}
+ header p{font-size:12px}
+ .head-actions{margin-left:auto;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
+ .status{max-width:150px;overflow-wrap:anywhere}
+ main{width:calc(100% - 22px);margin:12px auto;padding:0 0 24px}
+ nav{position:sticky;top:0;z-index:8;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:7px 2px 10px;margin:0 0 13px}
+ nav button{flex:0 0 auto;min-width:max-content;padding:10px 14px}
+ .welcome{flex-wrap:wrap}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stats article{padding:13px}
+ .stats b{font-size:clamp(19px,5.6vw,25px);letter-spacing:-.5px}
+ .charts{grid-template-columns:minmax(0,1fr);gap:11px}
+ .chart-card{padding:16px}
+ .section-heading{align-items:flex-start;flex-wrap:wrap}
+ .section-heading>div{flex:1 1 100%}
+ .section-heading>button{flex:0 1 auto}
+ #vendorsList,#invoicesList,#paymentsList,#staffDirectoryList{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ #vendorsList .record,#invoicesList .record,#paymentsList .record,#staffDirectoryList .record{margin:0}
+ .record{margin:10px 0;padding:14px}
+ .rowactions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rowactions button{width:100%;padding:9px 8px;font-size:13px}
+ .staff-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .staff-tabs button{white-space:normal;line-height:1.25;padding:9px 7px}
+ .staff-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .staff-metric{min-height:118px}
+ .ledger-summary-head{padding:14px;gap:9px}
+ .ledger-summary-mark{width:40px;height:40px;flex-basis:40px}
+ .ledger-balance-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .ledger-balance-card{min-height:126px;padding:12px}
+ .ledger-balance-card strong{font-size:clamp(17px,4.5vw,22px)}
+ .ledger-history{padding:12px 9px}
+ .ledger-transaction-head{display:none}
+ .ledger-transaction-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 9px;padding:10px;border-radius:11px}
+ .ledger-transaction-date{grid-column:1/-1;font-size:11px}
+ .ledger-transaction-info{grid-column:1/-1}
+ .ledger-transaction-info strong{font-size:13px}
+ .ledger-transaction-info small{font-size:11px}
+ .ledger-transaction-amount,.ledger-transaction-balance{font-size:12px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+ .ledger-transaction-balance{text-align:right}
+ .payroll-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .payroll-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .payroll-actions button{width:100%}
+ .vendor-dues{padding:14px 11px}
+ .vendor-due-row{align-items:flex-start;flex-wrap:wrap}
+ .vendor-due-side{max-width:45%;overflow-wrap:anywhere}
+ dialog{width:calc(100vw - 20px);max-width:540px;max-height:88dvh;padding:16px}
+ dialog .actions{position:sticky;bottom:-16px;margin:16px -16px -16px;padding:12px 16px 16px;gap:8px}
+ dialog .actions button{flex:1 1 110px;min-width:0}
+}
+@media(max-width:380px){
+ header{align-items:flex-start}
+ .head-actions{gap:5px}
+ .language-toggle,.head-actions .ghost{padding:7px 9px;font-size:12px}
+ .status{max-width:105px;font-size:10px}
+ main{width:calc(100% - 18px)}
+ .view:not(#dashboard){padding:13px 10px}
+ .stats article{padding:11px}
+ .stats article span{font-size:11px}
+ .stats b{font-size:18px}
+ .section-heading h2{font-size:21px}
+ .section-heading button{font-size:11px;padding:8px}
+ .ledger-balance-card{padding:10px;min-height:118px}
+ .ledger-balance-card strong{font-size:16px}
+ .staff-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .staff-metric{padding:10px;min-height:112px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+}
