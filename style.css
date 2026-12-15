@@ -31,3 +31,101 @@ nav button.active,.staff-tabs button.active{background:linear-gradient(135deg,#1
 dialog{border:1px solid #e0e9f2;border-radius:20px}dialog::backdrop{backdrop-filter:blur(3px)}
 [hidden]{display:none!important}
 @media(max-width:520px){.dashboard-hero{padding:19px 17px;border-radius:18px;align-items:flex-start;flex-direction:column;gap:10px}.dashboard-hero h2{font-size:22px}.hero-tag{font-size:11px;padding:6px 10px}.stats{gap:9px}.stats article{border-radius:15px}.stats article span{font-size:12px}.stats small{font-size:11px}}
+
+
+/* Unified visual refinement across every VendorFlow tab */
+/* VendorFlow unified visual system — all workspace tabs */
+:root{
+ --vf-ink:#142b43;--vf-muted:#718398;--vf-blue:#1769aa;--vf-blue-deep:#123b67;
+ --vf-teal:#20a58a;--vf-line:#e1eaf3;--vf-soft:#f4f8fc;--vf-card:#fff;
+ --vf-shadow:0 12px 30px rgba(20,52,82,.075);--vf-radius:20px;
+}
+html{scroll-behavior:smooth}
+body{color:var(--vf-ink);background:radial-gradient(ellipse at 0 0,#e2f1ff 0,transparent 32%),linear-gradient(180deg,#f5f9fd 0%,#edf3f9 100%)}
+header{position:relative;isolation:isolate;padding-top:19px;padding-bottom:19px}
+header:after{content:"";position:absolute;z-index:-1;width:260px;height:260px;border:1px solid #ffffff20;border-radius:50%;right:12%;top:-190px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}
+header h1{font-size:clamp(23px,3vw,29px);letter-spacing:-.8px}
+header p{font-size:14px;letter-spacing:.1px}
+.status{font-weight:650;letter-spacing:.1px}
+main{padding-bottom:34px}
+nav{position:sticky;top:0;z-index:5;padding:8px 4px 12px;margin:0 -4px 17px;background:linear-gradient(180deg,#f3f7fcf5 75%,#f3f7fc00);backdrop-filter:blur(10px)}
+nav button{min-height:50px;border-radius:15px;letter-spacing:.05px;box-shadow:inset 0 0 0 1px #dce7f1;transition:all .18s ease}
+nav button.active{background:linear-gradient(135deg,#123b67,#1769aa);box-shadow:0 8px 18px #123b6730}
+.view:not(#dashboard){min-height:360px;padding:clamp(17px,3vw,26px);border:1px solid #e1eaf3;border-radius:var(--vf-radius);background:rgba(255,255,255,.94);box-shadow:var(--vf-shadow)}
+.view>h2,.section-heading h2{font-size:clamp(23px,3vw,29px);letter-spacing:-.75px;font-weight:800}
+.view>h2{margin:0 0 18px}
+.section-heading{margin-bottom:17px;padding-bottom:15px;border-bottom:1px solid #edf1f6}
+.section-heading h2{margin:0}
+.section-heading .muted{margin:5px 0 0;font-size:13px}
+.section-heading button{white-space:nowrap}
+button{min-height:45px;border-radius:13px;font-weight:720;letter-spacing:.05px}
+button:active{transform:scale(.985)}
+.primary{background:linear-gradient(135deg,#1d7fc1,#145c9a);box-shadow:0 6px 15px #1769aa24}
+.secondary{background:#f0f5fa;color:#294763;border:1px solid #e0e9f1}
+.danger{background:#fff4f2;color:#a43b35;border:1px solid #f5d8d4}
+.stats article,.chart-card,.panel,.record{border-radius:19px}
+.stats article{padding:19px;background:linear-gradient(145deg,#fff,#f8fbfe);box-shadow:0 7px 20px #1c4c740b}
+.stats article span{font-size:13px;letter-spacing:.1px;color:#667b90}
+.stats b{font-size:clamp(24px,3.2vw,32px);font-weight:820;letter-spacing:-1px}
+.stats small{font-size:12px;line-height:1.45}
+.chart-card{padding:21px}
+.chart-card h3{font-size:19px;font-weight:780}
+.record{position:relative;margin:12px 0;padding:17px 18px;border:1px solid #e4ebf3;background:linear-gradient(145deg,#fff,#fbfdff);box-shadow:0 4px 13px #173c5d09;transition:border-color .18s,box-shadow .18s,transform .18s}
+.record:hover{border-color:#c9deef;box-shadow:0 9px 22px #173c5d12;transform:translateY(-1px)}
+.record>b,.staff-record-top>b{display:block;font-size:16px;line-height:1.4;font-weight:780;color:#1b344d;overflow-wrap:anywhere}
+.record>small{display:block;color:#708196;font-size:13px;line-height:1.55;margin-top:5px;overflow-wrap:anywhere}
+.rowactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.rowactions button{min-height:40px;padding:9px 14px;font-size:13px;flex:0 0 auto}
+label{font-size:13px;font-weight:750;letter-spacing:.12px;color:#344f69;margin:15px 0}
+input,select,textarea{min-height:49px;padding:12px 14px;border:1px solid #d8e3ed;border-radius:13px;background:#fbfdff;color:#18324b;font-size:16px;box-shadow:inset 0 1px 2px #18324b06;transition:border-color .15s,box-shadow .15s,background .15s}
+textarea{min-height:100px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#9aabba}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#58a2d5;background:#fff;box-shadow:0 0 0 4px #dcefff}
+dialog{width:min(540px,calc(100vw - 26px));max-height:min(88vh,850px);overflow:auto;padding:24px;background:#fff;border:1px solid #e2eaf2;border-radius:23px;box-shadow:0 24px 80px #10243c44}
+dialog form>h2{font-size:23px;letter-spacing:-.5px;margin:0 0 18px}
+dialog .actions{position:sticky;bottom:-24px;margin:20px -24px -24px;padding:15px 24px 22px;background:#ffffffed;border-top:1px solid #edf1f5;backdrop-filter:blur(10px)}
+dialog .actions button{min-width:105px}
+dialog::backdrop{background:#10243c88;backdrop-filter:blur(5px)}
+.setup{border-radius:24px;padding:clamp(22px,4vw,34px);box-shadow:var(--vf-shadow)}
+.setup h2{letter-spacing:-.7px}
+.brand-mark{box-shadow:0 7px 16px #1769aa20}
+.staff-tabs{padding:5px;background:#f0f5fa;border:1px solid #e3ebf3;border-radius:15px;gap:5px}
+.staff-tabs button{flex:1;min-height:43px;border:0;border-radius:11px;background:transparent;color:#536b82;font-size:13px}
+.staff-tabs button.active{background:linear-gradient(135deg,#123b67,#1769aa);color:white;box-shadow:0 5px 12px #123b6725}
+.staff-pane{padding-top:3px}
+.staff-pane>.section-heading{margin-top:4px}
+.staff-state{padding:5px 10px;font-size:11px;letter-spacing:.25px;text-transform:uppercase}
+.attendance-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,205px);align-items:center}
+.attendance-row select{width:100%;min-height:44px;font-size:14px}
+#ledgerList .record{max-width:760px;padding:22px}
+#ledgerList .record p{display:flex;justify-content:space-between;gap:15px;padding:10px 0;margin:0;border-bottom:1px solid #edf1f5;color:#65798e}
+#ledgerList .record h3{margin:17px 0 0;padding:16px;border-radius:14px;background:#eaf5ff;color:#14578e;font-size:20px}
+.sync-note{padding:12px 15px;border-radius:13px;background:#eaf7f1;color:#28734e}
+.empty-state{padding:30px 18px;text-align:center;border:1px dashed #d4e1ed;border-radius:17px;background:#f9fbfd;color:#74879a}
+@media(min-width:760px){
+ #vendorsList,#invoicesList,#paymentsList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+ #vendorsList .record,#invoicesList .record,#paymentsList .record{margin:0;min-width:0}
+ #staffDirectoryList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #staffDirectoryList .record{margin:0}
+}
+@media(max-width:650px){
+ header{padding:15px 16px}
+ .head-actions{gap:7px}.status{font-size:11px;padding:7px 9px}.ghost{padding:9px 12px;min-height:42px}
+ main{margin:13px auto;padding:0 11px 25px}
+ nav{margin-left:-1px;margin-right:-1px;gap:7px}
+ nav button{flex:0 0 auto;padding:10px 15px;min-height:46px;font-size:13px}
+ .view:not(#dashboard){padding:16px 13px;border-radius:17px}
+ .section-heading{align-items:center}
+ .section-heading h2{font-size:23px}
+ .section-heading button{font-size:12px;padding:10px 11px;min-height:43px}
+ .record{padding:15px 14px}
+ .record>b{font-size:15px}
+ .rowactions button{flex:1}
+ .staff-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .staff-tabs button{width:100%}
+ .attendance-row{grid-template-columns:1fr;gap:8px}
+ .attendance-row select{max-width:none}
+ dialog{padding:19px;border-radius:19px}
+ dialog .actions{bottom:-19px;margin:18px -19px -19px;padding:13px 19px 19px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
