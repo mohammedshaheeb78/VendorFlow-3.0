@@ -137,9 +137,12 @@
  function renderExtraCompensation(){
   const host=$('advancePayoutSummary');if(!host)return;
   host.innerHTML='<h4>Cash advances outstanding</h4>'+
-   (cashAdvances.filter(a=>outstandingAdvance(a)>.009).map(a=>'<article class="record"><b>'+esc(staffName(a.staff_id))+' · '+money(outstandingAdvance(a))+' outstanding</b><small>Advance '+money(a.amount)+' · '+esc(a.advance_date)+(a.note?' · '+esc(a.note):'')+'</small></article>').join('')||'<p class="muted">No outstanding cash advances.</p>')+
+   (cashAdvances.filter(a=>outstandingAdvance(a)>.009).map(a=>{
+    const repaid=round2(Number(a.amount)-outstandingAdvance(a));
+    return '<article class="record"><b>'+esc(staffName(a.staff_id))+' · '+money(outstandingAdvance(a))+' outstanding</b><small>Advance '+money(a.amount)+' · '+esc(a.advance_date)+(a.note?' · '+esc(a.note):'')+'</small><div class="rowactions"><button class="secondary" data-edit-cash-advance="'+a.id+'">Edit</button>'+(repaid<=.009?'<button class="danger" data-delete-cash-advance="'+a.id+'">Delete</button>':'<span class="muted">Repayment recorded · deletion disabled</span>')+'</div></article>';
+   }).join('')||'<p class="muted">No outstanding cash advances.</p>')+
    '<h4>Salary instalments recorded</h4>'+
-   (salaryPayouts.slice().sort((a,b)=>b.payment_date.localeCompare(a.payment_date)).map(p=>'<article class="record"><b>'+esc(staffName(p.staff_id))+' · '+money(p.amount)+'</b><small>'+esc(p.payment_date)+' · Salary month '+esc(p.salary_month)+(p.payment_method?' · '+esc(p.payment_method):'')+'</small></article>').join('')||'<p class="muted">No salary instalments recorded yet.</p>');
+   (salaryPayouts.slice().sort((a,b)=>b.payment_date.localeCompare(a.payment_date)).map(p=>'<article class="record"><b>'+esc(staffName(p.staff_id))+' · '+money(p.amount)+'</b><small>'+esc(p.payment_date)+' · Salary month '+esc(p.salary_month)+(p.payment_method?' · '+esc(p.payment_method):'')+'</small><div class="rowactions"><button class="secondary" data-edit-salary-payout="'+p.id+'">Edit</button><button class="danger" data-delete-salary-payout="'+p.id+'">Delete</button></div></article>').join('')||'<p class="muted">No salary instalments recorded yet.</p>');
  }
  $('recordSalaryPayout').onclick=()=>{
   const active=staff.filter(s=>s.is_active);if(!active.length)return notify('Add active staff first.');
@@ -149,6 +152,35 @@
    if(error)throw error;
   });
  };
+ $('advancePayoutSummary').addEventListener('click',async e=>{
+  const editAdvance=e.target.closest('[data-edit-cash-advance]'),deleteAdvance=e.target.closest('[data-delete-cash-advance]'),editPayout=e.target.closest('[data-edit-salary-payout]'),deletePayout=e.target.closest('[data-delete-salary-payout]');
+  if(editAdvance){
+   const a=cashAdvances.find(x=>x.id===editAdvance.dataset.editCashAdvance);if(!a)return;
+   const repaid=round2(Number(a.amount)-outstandingAdvance(a));
+   dialog('Edit cash advance · '+staffName(a.staff_id),input('advance_date','Date given','date',a.advance_date)+input('amount','Cash advance amount','number',a.amount,'min="'+Math.max(.01,repaid).toFixed(2)+'" step="0.01"')+'<label>Note (optional)<textarea name="note" rows="2">'+esc(a.note||'')+'</textarea></label>'+ (repaid>0?'<p class="muted">Already recovered: '+money(repaid)+'. The new total cannot be lower than this amount.</p>':''),async v=>{
+    const amount=Number(v.amount);if(!Number.isFinite(amount)||amount<=0||amount<repaid-.001)throw Error('Advance total cannot be less than the amount already recovered ('+money(repaid)+').');
+    const {error}=await db.from('staff_cash_advances').update({advance_date:v.advance_date,amount:round2(amount),note:v.note||null}).eq('id',a.id);if(error)throw error;
+   });
+  }
+  if(deleteAdvance){
+   const a=cashAdvances.find(x=>x.id===deleteAdvance.dataset.deleteCashAdvance);if(!a)return;
+   const repaid=round2(Number(a.amount)-outstandingAdvance(a));if(repaid>.009)return notify('This advance has repayments recorded, so it cannot be deleted. Edit the details instead.');
+   if(!confirm('Delete this cash advance of '+money(a.amount)+' for '+staffName(a.staff_id)+'? This cannot be undone.'))return;
+   const {error}=await db.from('staff_cash_advances').delete().eq('id',a.id);if(error)notify(error.message);else await window.loadStaffData();
+  }
+  if(editPayout){
+   const p=salaryPayouts.find(x=>x.id===editPayout.dataset.editSalaryPayout);if(!p)return;
+   dialog('Edit salary instalment · '+staffName(p.staff_id),input('payment_date','Payment date','date',p.payment_date)+input('salary_month','Salary month','month',p.salary_month.slice(0,7))+input('amount','Amount','number',p.amount,'min="0.01" step="0.01"')+select('payment_method','Payment method',[['cash','Cash'],['bank','Bank transfer'],['upi','UPI'],['cheque','Cheque']],p.payment_method||'cash')+'<label>Note (optional)<textarea name="note" rows="2">'+esc(p.note||'')+'</textarea></label>',async v=>{
+    const amount=Number(v.amount);if(!Number.isFinite(amount)||amount<=0)throw Error('Enter an amount greater than zero.');
+    const {error}=await db.from('staff_salary_payouts').update({payment_date:v.payment_date,salary_month:v.salary_month+'-01',amount:round2(amount),payment_method:v.payment_method,note:v.note||null}).eq('id',p.id);if(error)throw error;
+   });
+  }
+  if(deletePayout){
+   const p=salaryPayouts.find(x=>x.id===deletePayout.dataset.deleteSalaryPayout);if(!p)return;
+   if(!confirm('Delete this salary instalment of '+money(p.amount)+' for '+staffName(p.staff_id)+'? The recorded salary-paid total will decrease.'))return;
+   const {error}=await db.from('staff_salary_payouts').delete().eq('id',p.id);if(error)notify(error.message);else await window.loadStaffData();
+  }
+ });
  $('recordCashAdvance').onclick=()=>{
   const active=staff.filter(s=>s.is_active);if(!active.length)return notify('Add active staff first.');
   dialog('Give cash advance',select('staff_id','Staff',active.map(s=>[s.id,s.full_name]))+input('advance_date','Date given','date',today())+input('amount','Cash advance amount','number','','min="0.01" step="0.01"')+'<label>Note (optional)<textarea name="note" rows="2"></textarea></label><p class="muted">This is separate from salary instalments. It can exceed monthly salary and is not deducted until a recovery is recorded.</p>',async v=>{
