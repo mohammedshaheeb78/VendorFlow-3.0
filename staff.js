@@ -51,7 +51,7 @@
  function previousMonth(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
  function monthDates(ym){const [y,m]=ym.split('-').map(Number);const start=ym+'-01',end=new Date(y,m,0).getDate();return {start,end:ym+'-'+String(end).padStart(2,'0'),days:end,year:y,month:m};}
  function addDays(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
- function earnedLeave(joinDate,throughDate){let total=0;for(let d=joinDate;d<=throughDate;d=addDays(d,1)){const [y,m]=d.split('-').map(Number);total+=2/new Date(y,m,0).getDate();}return total;}
+ function earnedLeave(joinDate,throughDate){let total=0;let cursor=joinDate.slice(0,7);const last=throughDate.slice(0,7);while(cursor<=last){const [y,m]=cursor.split('-').map(Number),days=new Date(y,m,0).getDate(),from=cursor===joinDate.slice(0,7)?Number(joinDate.slice(8,10)):1,to=cursor===last?Number(throughDate.slice(8,10)):days;total+=Math.max(0,to-from+1)*2/days;const next=new Date(y,m,1);cursor=next.getFullYear()+'-'+String(next.getMonth()+1).padStart(2,'0');}return total;}
  function leaveAllocation(person,throughDate){
   const days=new Set();leaves.filter(l=>l.staff_id===person.id&&l.status==='approved').forEach(l=>{let d=l.start_date<person.joining_date?person.joining_date:l.start_date;const end=l.end_date>throughDate?throughDate:l.end_date;for(;d<=end;d=addDays(d,1))days.add(d);});
   const result=new Map();let used=0;
