@@ -60,5 +60,19 @@
   <section id="staff-payroll" class="staff-pane" hidden><div class="section-heading"><h3>Salary &amp; payroll</h3><button id="createPayroll" class="primary">Prepare payroll</button></div><div class="payroll-actions"><button id="recordSalaryPayout" class="secondary">＋ Record salary instalment</button><button id="recordCashAdvance" class="secondary">＋ Give cash advance</button></div><div id="advancePayoutSummary"></div><div class="payroll-period"><label>Completed payroll month<input id="payrollMonth" type="month"></label><p class="muted">Prepare drafts only after the month ends. Check each staff calculation, adjust allowances or deductions, then approve to lock the snapshot. Record full or partial payments after approval.</p></div><div id="payrollList"></div></section>
 </section>
 </div></main>
+
+<div id="vfAiRoot" class="vf-ai-root" hidden>
+ <button id="vfAiToggle" class="vf-ai-fab" type="button" aria-label="Open VendorFlow AI assistant"><span aria-hidden="true">✦</span> AI Assistant</button>
+ <section id="vfAiPanel" class="vf-ai-panel" aria-label="VendorFlow AI assistant" hidden>
+  <header class="vf-ai-head"><div><strong>✦ VendorFlow AI</strong><small>Read-only business assistant</small></div><button id="vfAiClose" type="button" aria-label="Close assistant">×</button></header>
+  <div id="vfAiMessages" class="vf-ai-messages" role="log" aria-live="polite"><div class="vf-ai-message assistant"><span class="vf-ai-message-label">VendorFlow AI</span><p>Hello! Ask me about vendors, invoices, payments, staff, attendance or payroll. I can only read information—not change records.</p></div></div>
+  <div class="vf-ai-quick"><button type="button" data-vf-ai-prompt="Summarise my outstanding vendor balances.">Vendor balances</button><button type="button" data-vf-ai-prompt="Give me a summary of staff attendance.">Staff attendance</button></div>
+  <form id="vfAiForm" class="vf-ai-form">
+   <textarea id="vfAiInput" rows="2" maxlength="1600" placeholder="Ask VendorFlow AI…" aria-label="Ask VendorFlow AI"></textarea>
+   <div class="vf-ai-controls"><label class="vf-ai-language">Voice <select id="vfAiVoiceLang" aria-label="Voice language"><option value="en-IN">English</option><option value="ta-IN">தமிழ்</option></select></label><button id="vfAiMic" type="button" class="vf-ai-mic" aria-label="Speak your question">🎙</button><button id="vfAiSpeak" type="button" class="vf-ai-speak" aria-label="Read the latest answer aloud">🔊</button><button id="vfAiSend" type="submit" class="primary">Send</button></div>
+  </form>
+  <p class="vf-ai-footnote">Read-only · Answers use your permitted workspace data. Voice availability depends on your browser.</p>
+ </section>
+</div>
 <dialog id="dlg"><form id="form"><h2 id="dt"></h2><div id="fields"></div><div class="actions"><button type="button" id="cancel" class="secondary">Cancel</button><button class="primary">Save record</button></div></form></dialog>
-<script src="./config.js?v=20261215-1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.min.js"></script><script src="./app.js?v=20261215-21"></script><script src="./staff.js?v=20261215-15"></script></body></html>
+<script src="./config.js?v=20261215-1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.min.js"></script><script src="./app.js?v=20261215-21"></script><script src="./staff.js?v=20261215-15"></script><script src="./assistant.js?v=20261215-17"></script></body></html>
