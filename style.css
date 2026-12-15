@@ -607,3 +607,101 @@ html[data-theme="dark"] .panel a,
 html[data-theme="dark"] .view a{
   color:#8fc8ff;
 }
+
+
+/* Theme-aware card system: shared surfaces and typography across every tab */
+:root{
+  --vf-page-bg:#eef3f8;
+  --vf-card-bg:#f8fbff;
+  --vf-card-bg-alt:#f1f6fb;
+  --vf-card-border:#d7e2ed;
+  --vf-card-text:#18324b;
+  --vf-card-muted:#526a82;
+  --vf-card-shadow:0 5px 16px rgba(27,57,86,.07);
+  --vf-card-heading:#102b45;
+}
+html[data-theme="dark"]{
+  --vf-page-bg:#0d1724;
+  --vf-card-bg:#172536;
+  --vf-card-bg-alt:#1b2b3d;
+  --vf-card-border:#34485f;
+  --vf-card-text:#e4edf7;
+  --vf-card-muted:#bdccdc;
+  --vf-card-shadow:0 7px 20px rgba(0,0,0,.22);
+  --vf-card-heading:#f4f8ff;
+}
+html[data-theme="light"]{
+  --vf-page-bg:#eef3f8;
+  --vf-card-bg:#f8fbff;
+  --vf-card-bg-alt:#f1f6fb;
+  --vf-card-border:#d7e2ed;
+  --vf-card-text:#18324b;
+  --vf-card-muted:#526a82;
+  --vf-card-shadow:0 5px 16px rgba(27,57,86,.07);
+  --vf-card-heading:#102b45;
+}
+body{
+  background:var(--vf-page-bg);
+  color:var(--vf-card-text);
+}
+html[data-theme="dark"] body{
+  background:radial-gradient(ellipse at 2% 7%,#172b42 0,transparent 30%),linear-gradient(145deg,#0d1724,#111e2d 58%,#121b2a);
+  color:var(--vf-card-text);
+}
+/* Apply one coherent surface treatment to cards, tiles, records and tab panels. */
+:is(.panel,.view:not(#dashboard),.chart-card,.record,.stats article,.staff-metric,.staff-pane,.ledger-history,.ledger-balance-card,.ledger-summary-head,.vendor-dues,.vendor-due-row,.payroll-summary,.payroll-period,.empty-state,[class*="card"]:not(.theme-control),[class$="-tile"],[class$="-metric"]){
+  background:var(--vf-card-bg);
+  border-color:var(--vf-card-border);
+  color:var(--vf-card-text);
+  box-shadow:var(--vf-card-shadow);
+}
+:is(.record,.stats article,.staff-metric,.ledger-balance-card,.vendor-due-row,[class*="card"]:not(.theme-control)) :is(h1,h2,h3,h4,h5,b,strong){
+  color:var(--vf-card-heading);
+}
+:is(.record,.stats article,.staff-metric,.ledger-history,.ledger-balance-card,.ledger-summary-head,.vendor-dues,.vendor-due-row,.payroll-summary,.payroll-period,.empty-state,[class*="card"]:not(.theme-control)) :is(p,small,.muted,.hint,.description,.subtitle,.eyebrow,.help-text,.label-text){
+  color:var(--vf-card-muted);
+}
+/* Card content should inherit its theme's readable foreground unless it is a semantic control. */
+:is(.record,.chart-card,.panel,.view:not(#dashboard),.stats article,.staff-metric,.staff-pane,.ledger-history,.ledger-balance-card,.ledger-summary-head,.vendor-dues,.vendor-due-row,.payroll-summary,.payroll-period,.empty-state,[class*="card"]:not(.theme-control)) :is(li,td,th,dt,dd,figcaption){
+  color:var(--vf-card-text);
+}
+:is(.record,.chart-card,.panel,.view:not(#dashboard),.stats article,.staff-metric,.staff-pane,.ledger-history,.ledger-balance-card,.ledger-summary-head,.vendor-dues,.vendor-due-row,.payroll-summary,.payroll-period,.empty-state,[class*="card"]:not(.theme-control)) a{
+  color:var(--vf-blue);
+}
+html[data-theme="dark"] :is(.record,.chart-card,.panel,.view:not(#dashboard),.stats article,.staff-metric,.staff-pane,.ledger-history,.ledger-balance-card,.ledger-summary-head,.vendor-dues,.vendor-due-row,.payroll-summary,.payroll-period,.empty-state,[class*="card"]:not(.theme-control)) a{
+  color:#8fc8ff;
+}
+/* Keep status pills and action controls semantically coloured rather than flattening them. */
+:is(.staff-state,.status,.badge,.pill,.tag,.chip){font-weight:700}
+html[data-theme="dark"] .record,
+html[data-theme="dark"] .stats article,
+html[data-theme="dark"] .chart-card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .view:not(#dashboard),
+html[data-theme="dark"] .staff-metric,
+html[data-theme="dark"] .staff-pane,
+html[data-theme="dark"] .ledger-history,
+html[data-theme="dark"] .ledger-balance-card,
+html[data-theme="dark"] .ledger-summary-head,
+html[data-theme="dark"] .vendor-dues,
+html[data-theme="dark"] .vendor-due-row,
+html[data-theme="dark"] .payroll-summary,
+html[data-theme="dark"] .payroll-period,
+html[data-theme="dark"] .empty-state{
+  background:var(--vf-card-bg);
+  border-color:var(--vf-card-border);
+  color:var(--vf-card-text);
+  box-shadow:var(--vf-card-shadow);
+}
+html[data-theme="dark"] .stats article:after{opacity:.05}
+html[data-theme="dark"] .stats .highlight{background:#1b3046;border-color:#3a5875}
+html[data-theme="dark"] .record:hover{background:#1b2b3d}
+html[data-theme="light"] .record,
+html[data-theme="light"] .stats article,
+html[data-theme="light"] .chart-card,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .view:not(#dashboard){
+  background:var(--vf-card-bg);
+  border-color:var(--vf-card-border);
+  color:var(--vf-card-text);
+}
