@@ -4,6 +4,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function showApp(){ $('setup').hidden=true;$('app').hidden=false;$('logout').hidden=false; }
 function showSetup(message=''){ $('setup').hidden=false;$('app').hidden=true;$('logout').hidden=true;if(message)$('msg').textContent=message; }
 function tab(t){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==t);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t))}
+window.tab=tab;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function name(id){return data.vendors.find(v=>v.id===id)?.name||'Vendor'}
 function bal(v){return +v.opening_balance+data.invoices.filter(x=>x.vendor_id===v.id).reduce((a,x)=>a+ +x.amount,0)-data.payments.filter(x=>x.vendor_id===v.id).reduce((a,x)=>a+ +x.amount,0)}
