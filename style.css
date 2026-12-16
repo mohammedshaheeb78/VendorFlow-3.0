@@ -1062,3 +1062,140 @@ html[data-theme="dark"] #ledgerList .ledger-transaction-row.is-invoice{
 html[data-theme="dark"] #ledgerList .ledger-transaction-row.is-payment{
  background:linear-gradient(110deg,#155447,#1d3446 70%) !important;
 }
+
+
+/* Premium colour treatment for Vendor and Staff tab record cards (both themes). */
+#vendorsList .record,
+#staffDirectoryList .record,
+#attendanceList .attendance-row,
+#leaveList .record,
+#payrollList .payroll-record{
+ position:relative;padding-left:66px;
+ border:1px solid var(--vf-premium-line,#dce6f3);
+ border-radius:17px;
+ box-shadow:0 9px 24px rgba(25,62,112,.09),inset 0 1px 0 rgba(255,255,255,.45);
+ transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+#vendorsList .record:hover,
+#staffDirectoryList .record:hover,
+#attendanceList .attendance-row:hover,
+#leaveList .record:hover,
+#payrollList .payroll-record:hover{
+ transform:translateY(-2px);box-shadow:0 13px 28px rgba(25,62,112,.14);
+}
+#vendorsList .record:before,
+#staffDirectoryList .record:before,
+#attendanceList .attendance-row:before,
+#leaveList .record:before,
+#payrollList .payroll-record:before{
+ position:absolute;left:16px;top:17px;width:36px;height:36px;
+ display:grid;place-items:center;border-radius:12px;
+ font-size:18px;font-weight:800;line-height:1;
+ border:1px solid rgba(255,255,255,.48);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 10px rgba(20,45,80,.12);
+}
+#vendorsList .record:nth-child(4n+1){border-left:4px solid #3978f6;background:linear-gradient(115deg,#eaf2ff,#fff 62%)}
+#vendorsList .record:nth-child(4n+2){border-left:4px solid #10a98b;background:linear-gradient(115deg,#e7f8f2,#fff 62%)}
+#vendorsList .record:nth-child(4n+3){border-left:4px solid #8660e8;background:linear-gradient(115deg,#f1edff,#fff 62%)}
+#vendorsList .record:nth-child(4n+4){border-left:4px solid #e5a43b;background:linear-gradient(115deg,#fff4e2,#fff 62%)}
+#vendorsList .record:before{content:"▣";background:#d9e8ff;color:#2459b5}
+#vendorsList .record:nth-child(4n+2):before{background:#c9f1e3;color:#08765e}
+#vendorsList .record:nth-child(4n+3):before{background:#e4d9ff;color:#6040b1}
+#vendorsList .record:nth-child(4n+4):before{background:#ffebc7;color:#9a6113}
+#staffDirectoryList .record:nth-child(4n+1),
+#attendanceList .attendance-row:nth-child(4n+1),
+#leaveList .record:nth-child(4n+1),
+#payrollList .payroll-record:nth-child(4n+1){border-left:4px solid #3978f6;background:linear-gradient(115deg,#eaf2ff,#fff 62%)}
+#staffDirectoryList .record:nth-child(4n+2),
+#attendanceList .attendance-row:nth-child(4n+2),
+#leaveList .record:nth-child(4n+2),
+#payrollList .payroll-record:nth-child(4n+2){border-left:4px solid #10a98b;background:linear-gradient(115deg,#e7f8f2,#fff 62%)}
+#staffDirectoryList .record:nth-child(4n+3),
+#attendanceList .attendance-row:nth-child(4n+3),
+#leaveList .record:nth-child(4n+3),
+#payrollList .payroll-record:nth-child(4n+3){border-left:4px solid #8660e8;background:linear-gradient(115deg,#f1edff,#fff 62%)}
+#staffDirectoryList .record:nth-child(4n+4),
+#attendanceList .attendance-row:nth-child(4n+4),
+#leaveList .record:nth-child(4n+4),
+#payrollList .payroll-record:nth-child(4n+4){border-left:4px solid #e5a43b;background:linear-gradient(115deg,#fff4e2,#fff 62%)}
+#staffDirectoryList .record:before,
+#attendanceList .attendance-row:before,
+#leaveList .record:before,
+#payrollList .payroll-record:before{content:"♙";background:#d9e8ff;color:#2459b5}
+#staffDirectoryList .record:nth-child(4n+2):before,
+#attendanceList .attendance-row:nth-child(4n+2):before,
+#leaveList .record:nth-child(4n+2):before,
+#payrollList .payroll-record:nth-child(4n+2):before{background:#c9f1e3;color:#08765e}
+#staffDirectoryList .record:nth-child(4n+3):before,
+#attendanceList .attendance-row:nth-child(4n+3):before,
+#leaveList .record:nth-child(4n+3):before,
+#payrollList .payroll-record:nth-child(4n+3):before{background:#e4d9ff;color:#6040b1}
+#staffDirectoryList .record:nth-child(4n+4):before,
+#attendanceList .attendance-row:nth-child(4n+4):before,
+#leaveList .record:nth-child(4n+4):before,
+#payrollList .payroll-record:nth-child(4n+4):before{background:#ffebc7;color:#9a6113}
+/* Dark theme equivalents: jewel-toned cards with matching luminous icon tiles. */
+html[data-theme="dark"] #vendorsList .record,
+html[data-theme="dark"] #staffDirectoryList .record,
+html[data-theme="dark"] #attendanceList .attendance-row,
+html[data-theme="dark"] #leaveList .record,
+html[data-theme="dark"] #payrollList .payroll-record{color:#f4f7ff;box-shadow:0 10px 25px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme="dark"] #vendorsList .record:nth-child(4n+1),
+html[data-theme="dark"] #staffDirectoryList .record:nth-child(4n+1),
+html[data-theme="dark"] #attendanceList .attendance-row:nth-child(4n+1),
+html[data-theme="dark"] #leaveList .record:nth-child(4n+1),
+html[data-theme="dark"] #payrollList .payroll-record:nth-child(4n+1){background:linear-gradient(115deg,#214b7c,#1a2c43 72%);border-color:#426c9e;border-left:4px solid #5792ff}
+html[data-theme="dark"] #vendorsList .record:nth-child(4n+2),
+html[data-theme="dark"] #staffDirectoryList .record:nth-child(4n+2),
+html[data-theme="dark"] #attendanceList .attendance-row:nth-child(4n+2),
+html[data-theme="dark"] #leaveList .record:nth-child(4n+2),
+html[data-theme="dark"] #payrollList .payroll-record:nth-child(4n+2){background:linear-gradient(115deg,#18594f,#1a3040 72%);border-color:#34796d;border-left:4px solid #35c6a4}
+html[data-theme="dark"] #vendorsList .record:nth-child(4n+3),
+html[data-theme="dark"] #staffDirectoryList .record:nth-child(4n+3),
+html[data-theme="dark"] #attendanceList .attendance-row:nth-child(4n+3),
+html[data-theme="dark"] #leaveList .record:nth-child(4n+3),
+html[data-theme="dark"] #payrollList .payroll-record:nth-child(4n+3){background:linear-gradient(115deg,#49396f,#222d45 72%);border-color:#6d5b9b;border-left:4px solid #a58aff}
+html[data-theme="dark"] #vendorsList .record:nth-child(4n+4),
+html[data-theme="dark"] #staffDirectoryList .record:nth-child(4n+4),
+html[data-theme="dark"] #attendanceList .attendance-row:nth-child(4n+4),
+html[data-theme="dark"] #leaveList .record:nth-child(4n+4),
+html[data-theme="dark"] #payrollList .payroll-record:nth-child(4n+4){background:linear-gradient(115deg,#604728,#2b3041 72%);border-color:#8a6a40;border-left:4px solid #f0bd65}
+html[data-theme="dark"] #vendorsList .record:before,
+html[data-theme="dark"] #staffDirectoryList .record:before,
+html[data-theme="dark"] #attendanceList .attendance-row:before,
+html[data-theme="dark"] #leaveList .record:before,
+html[data-theme="dark"] #payrollList .payroll-record:before{border-color:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 5px 12px rgba(0,0,0,.2)}
+html[data-theme="dark"] #vendorsList .record:before,
+html[data-theme="dark"] #staffDirectoryList .record:before,
+html[data-theme="dark"] #attendanceList .attendance-row:before,
+html[data-theme="dark"] #leaveList .record:before,
+html[data-theme="dark"] #payrollList .payroll-record:before{background:#397fce;color:#fff}
+html[data-theme="dark"] #vendorsList .record:nth-child(4n+2):before,
+html[data-theme="dark"] #staffDirectoryList .record:nth-child(4n+2):before,
+html[data-theme="dark"] #attendanceList .attendance-row:nth-child(4n+2):before,
+html[data-theme="dark"] #leaveList .record:nth-child(4n+2):before,
+html[data-theme="dark"] #payrollList .payroll-record:nth-child(4n+2):before{background:#13a58b;color:#fff}
+html[data-theme="dark"] #vendorsList .record:nth-child(4n+3):before,
+html[data-theme="dark"] #staffDirectoryList .record:nth-child(4n+3):before,
+html[data-theme="dark"] #attendanceList .attendance-row:nth-child(4n+3):before,
+html[data-theme="dark"] #leaveList .record:nth-child(4n+3):before,
+html[data-theme="dark"] #payrollList .payroll-record:nth-child(4n+3):before{background:#8968dc;color:#fff}
+html[data-theme="dark"] #vendorsList .record:nth-child(4n+4):before,
+html[data-theme="dark"] #staffDirectoryList .record:nth-child(4n+4):before,
+html[data-theme="dark"] #attendanceList .attendance-row:nth-child(4n+4):before,
+html[data-theme="dark"] #leaveList .record:nth-child(4n+4):before,
+html[data-theme="dark"] #payrollList .payroll-record:nth-child(4n+4):before{background:#c18a43;color:#fff}
+html[data-theme="dark"] #vendorsList .record :is(b,strong),
+html[data-theme="dark"] #staffDirectoryList .record :is(b,strong),
+html[data-theme="dark"] #attendanceList .attendance-row :is(b,strong),
+html[data-theme="dark"] #leaveList .record :is(b,strong),
+html[data-theme="dark"] #payrollList .payroll-record :is(b,strong){color:#fff}
+html[data-theme="dark"] #vendorsList .record small,
+html[data-theme="dark"] #staffDirectoryList .record small,
+html[data-theme="dark"] #attendanceList .attendance-row small,
+html[data-theme="dark"] #leaveList .record small,
+html[data-theme="dark"] #payrollList .payroll-record small{color:#d1deef}
+@media(max-width:560px){
+ #vendorsList .record,#staffDirectoryList .record,#attendanceList .attendance-row,#leaveList .record,#payrollList .payroll-record{padding-left:60px}
+ #vendorsList .record:before,#staffDirectoryList .record:before,#attendanceList .attendance-row:before,#leaveList .record:before,#payrollList .payroll-record:before{left:12px;top:14px;width:34px;height:34px}
+}
