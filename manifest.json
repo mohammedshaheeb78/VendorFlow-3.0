@@ -1,17 +1,41 @@
 {
-  "name": "VendorFlow 3.1",
+  "id": "./",
+  "name": "VendorFlow",
   "short_name": "VendorFlow",
-  "start_url": "./",
+  "description": "Manage vendors, invoices, payments and staff in one place.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "theme_color": "#071b55",
   "background_color": "#f3f6fb",
+  "prefer_related_applications": false,
   "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
     {
       "src": "./vendorflow-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
+  ],
+  "categories": [
+    "business",
+    "productivity"
   ]
 }
