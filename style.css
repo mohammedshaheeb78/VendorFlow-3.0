@@ -1249,3 +1249,7 @@ html[data-theme="dark"] #staffDirectoryList > .record:nth-child(4n+3):before{bac
 html[data-theme="dark"] #vendorsList > .record:nth-child(4n+4):before,
 html[data-theme="dark"] #staffDirectoryList > .record:nth-child(4n+4):before{background:#c18a43!important}
 html[data-theme="dark"] #staffDirectoryList .staff-state.active{color:#eafff8!important}
+
+
+/* Keep the Vendor Balance section heading white above the vendor selector. */
+#ledger > h2{color:#fff!important;}
