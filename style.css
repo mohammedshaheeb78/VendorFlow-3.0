@@ -1256,3 +1256,11 @@ html[data-theme="dark"] #staffDirectoryList .staff-state.active{color:#eafff8!im
 
 /* Vendor Balance heading: white in dark theme, black in light theme. */
 html[data-theme="light"] #ledger > h2{color:#000!important;}
+
+
+/* Keep connection and sync feedback in a persistent bottom status bar. */
+.connection-footer{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 16px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid #dce6ef;box-shadow:0 -5px 20px rgba(20,52,82,.08);backdrop-filter:blur(12px)}
+.connection-footer .status{display:inline-flex;align-items:center;background:#e8f3ff;border:1px solid #cfe2f5;color:#174f7d;border-radius:30px;padding:5px 11px;font-size:12px;font-weight:750}
+.connection-footer .sync-note{margin:0;color:#32775f;font-size:12px;font-weight:600}
+main{padding-bottom:92px}
+@media(max-width:520px){.connection-footer{gap:5px;padding:7px 10px calc(7px + env(safe-area-inset-bottom))}.connection-footer .sync-note{font-size:11px;text-align:center}.connection-footer .status{font-size:11px;padding:4px 9px}main{padding-bottom:104px}}
