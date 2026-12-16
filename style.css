@@ -951,3 +951,114 @@ html[data-theme="dark"] :is(.record,.panel,.view,.chart-card,.ledger-history,.ve
 html[data-theme="dark"] :is(.record,.panel,.view,.chart-card,.ledger-history,.vendor-dues,.staff-pane,.payroll-summary) :is(p,small,label,.muted){color:#c4d2e4}
 html[data-theme="light"] :is(.record,.panel,.view,.chart-card,.ledger-history,.vendor-dues,.staff-pane,.payroll-summary) :is(h1,h2,h3,h4,strong){color:#172d49}
 html[data-theme="light"] :is(.record,.panel,.view,.chart-card,.ledger-history,.vendor-dues,.staff-pane,.payroll-summary) :is(p,small,label,.muted){color:#586f89}
+
+
+/* Dark theme only: bring the dashboard staff panel and ledger cards up to the same jewel-tone finish.
+   Light theme rules are intentionally untouched. */
+html[data-theme="dark"] #staffOverview.staff-overview{
+ background:linear-gradient(128deg,#173b67 0%,#214b68 42%,#40356f 100%) !important;
+ border:1px solid #5575a5 !important;
+ box-shadow:0 18px 42px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.10) !important;
+ color:#f5f8ff !important;
+}
+html[data-theme="dark"] #staffOverview .staff-overview-head h3{color:#ffffff !important}
+html[data-theme="dark"] #staffOverview .staff-overview-head p,
+html[data-theme="dark"] #staffOverview .staff-overview-note{color:#d6e5fa !important}
+html[data-theme="dark"] #staffOverview .staff-eyebrow{color:#a9d4ff !important}
+html[data-theme="dark"] #staffOverview .staff-view-all,
+html[data-theme="dark"] #staffOverview .staff-overview-footer button{color:#b8dcff !important}
+html[data-theme="dark"] #staffOverview .staff-overview-footer{
+ background:linear-gradient(110deg,#254b72,#45396e) !important;
+ border:1px solid #5874a1 !important;color:#f0f5ff !important;
+}
+html[data-theme="dark"] #staffOverview .staff-pending-dot{
+ background:#ffc45f !important;box-shadow:0 0 0 5px rgba(255,196,95,.20) !important;
+}
+html[data-theme="dark"] #staffOverview .staff-metric{
+ box-shadow:0 10px 22px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+html[data-theme="dark"] #staffOverview .staff-metric-blue{
+ background:linear-gradient(145deg,#2866ae 0%,#1d477b 100%) !important;
+ border:1px solid #5b91d1 !important;color:#f5f9ff !important;
+}
+html[data-theme="dark"] #staffOverview .staff-metric-green{
+ background:linear-gradient(145deg,#168b78 0%,#155e62 100%) !important;
+ border:1px solid #43c4a8 !important;color:#f0fffa !important;
+}
+html[data-theme="dark"] #staffOverview .staff-metric-coral{
+ background:linear-gradient(145deg,#b45a67 0%,#783e60 100%) !important;
+ border:1px solid #e28a9a !important;color:#fff5f6 !important;
+}
+html[data-theme="dark"] #staffOverview .staff-metric-violet{
+ background:linear-gradient(145deg,#7655c5 0%,#4b438d 100%) !important;
+ border:1px solid #a48ce8 !important;color:#fbf8ff !important;
+}
+html[data-theme="dark"] #staffOverview .staff-metric-label,
+html[data-theme="dark"] #staffOverview .staff-metric strong{color:#ffffff !important}
+html[data-theme="dark"] #staffOverview .staff-metric small{color:#e2edff !important;opacity:1 !important}
+html[data-theme="dark"] #staffOverview .staff-metric-icon{
+ width:38px;height:38px;border-radius:12px;font-size:20px;
+ background:rgba(255,255,255,.17) !important;
+ border:1px solid rgba(255,255,255,.30) !important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.20);
+ color:#ffffff !important;
+}
+html[data-theme="dark"] #staffOverview .staff-metric-blue .staff-metric-icon{background:#397fce !important;color:#fff !important}
+html[data-theme="dark"] #staffOverview .staff-metric-green .staff-metric-icon{background:#13a58b !important;color:#fff !important}
+html[data-theme="dark"] #staffOverview .staff-metric-coral .staff-metric-icon{background:#cf7180 !important;color:#fff !important}
+html[data-theme="dark"] #staffOverview .staff-metric-violet .staff-metric-icon{background:#8968dc !important;color:#fff !important}
+
+/* Ledger summary cards: saturated blue, amber, emerald and violet surfaces in dark mode. */
+html[data-theme="dark"] #ledgerList .ledger-balance-card{
+ border-width:1px !important;box-shadow:0 12px 26px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+html[data-theme="dark"] #ledgerList .ledger-opening{
+ background:linear-gradient(145deg,#245da0 0%,#1b3d68 100%) !important;border-color:#568bd0 !important;
+}
+html[data-theme="dark"] #ledgerList .ledger-invoices{
+ background:linear-gradient(145deg,#9b642d 0%,#604526 100%) !important;border-color:#d39b56 !important;
+}
+html[data-theme="dark"] #ledgerList .ledger-payments{
+ background:linear-gradient(145deg,#147c69 0%,#155044 100%) !important;border-color:#43b99a !important;
+}
+html[data-theme="dark"] #ledgerList .ledger-closing{
+ background:linear-gradient(145deg,#684cb0 0%,#40396f 100%) !important;border-color:#9b85df !important;
+}
+html[data-theme="dark"] #ledgerList .ledger-balance-card :is(small,strong,em){color:#ffffff !important}
+html[data-theme="dark"] #ledgerList .ledger-balance-card em{opacity:.88}
+html[data-theme="dark"] #ledgerList .ledger-card-icon{
+ width:40px;height:40px;border-radius:13px;margin-bottom:10px;
+ background:rgba(255,255,255,.19) !important;
+ border:1px solid rgba(255,255,255,.32) !important;
+ color:#ffffff !important;font-size:20px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.20);
+}
+html[data-theme="dark"] #ledgerList .ledger-opening .ledger-card-icon{background:#397fce !important}
+html[data-theme="dark"] #ledgerList .ledger-invoices .ledger-card-icon{background:#c18a43 !important}
+html[data-theme="dark"] #ledgerList .ledger-payments .ledger-card-icon{background:#18a78a !important}
+html[data-theme="dark"] #ledgerList .ledger-closing .ledger-card-icon{background:#8568d6 !important}
+html[data-theme="dark"] #ledgerList .ledger-balance-card:after{background:rgba(255,255,255,.13) !important}
+html[data-theme="dark"] #ledgerList .ledger-formula{
+ background:linear-gradient(105deg,#233d64,#30436c) !important;
+ border:1px solid #526d9a !important;color:#e5edff !important;
+}
+html[data-theme="dark"] #ledgerList .ledger-history{
+ background:linear-gradient(145deg,#192d45,#1c2d48 58%,#29304f) !important;
+ border-color:#465d7e !important;
+}
+html[data-theme="dark"] #ledgerList .ledger-history-count{
+ background:linear-gradient(105deg,#3d65ad,#6651a4) !important;
+ border:1px solid #8d9fe0 !important;color:#fff !important;
+}
+html[data-theme="dark"] #ledgerList .ledger-transaction-row{
+ box-shadow:0 7px 18px rgba(0,0,0,.18) !important;
+}
+html[data-theme="dark"] #ledgerList .ledger-transaction-row.opening-row{
+ background:linear-gradient(110deg,#244d7b,#1c3048 70%) !important;
+}
+html[data-theme="dark"] #ledgerList .ledger-transaction-row.is-invoice{
+ background:linear-gradient(110deg,#594326,#293448 70%) !important;
+}
+html[data-theme="dark"] #ledgerList .ledger-transaction-row.is-payment{
+ background:linear-gradient(110deg,#155447,#1d3446 70%) !important;
+}
