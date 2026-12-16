@@ -1,0 +1,13 @@
+/* VendorFlow premium ribbon identity */
+.header-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.header-brand-icon{width:43px;height:43px;flex:0 0 43px;border-radius:12px;box-shadow:0 4px 14px #001b4d40}
+.header-brand h1{line-height:1.12}
+.header-brand p{margin-top:3px}
+.brand-mark{display:block;width:68px;height:68px;object-fit:cover;border-radius:18px;background:#071b55;box-shadow:0 8px 22px #075ee82b}
+.login-brand{display:block;width:min(100%,330px);height:auto;margin:18px auto 8px}
+@media(max-width:520px){
+ .header-brand{gap:8px}
+ .header-brand-icon{width:37px;height:37px;flex-basis:37px;border-radius:10px}
+ .header-brand h1{font-size:21px}
+ .brand-mark{width:62px;height:62px}
+}
