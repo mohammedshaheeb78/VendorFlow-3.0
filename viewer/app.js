@@ -116,5 +116,6 @@ document.querySelectorAll('.nav-tab').forEach(b=>b.onclick=()=>switchPage(b.data
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>switchPage(b.dataset.goto));
 $('vendor-search').oninput=e=>renderLedgerList(e.target.value);
 $('ledger-vendors').onclick=e=>{const b=e.target.closest('[data-vendor]');if(b)showLedger(b.dataset.vendor);};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{});
 setMode('login');boot().catch(e=>{show('auth-panel');message('Could not open VendorFlow Viewer: '+e.message);});
 })();
