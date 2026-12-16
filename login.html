@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>(function(){try{var p=localStorage.getItem("vf_theme")||"system",m=window.matchMedia("(prefers-color-scheme: dark)"),t=p==="system"?(m.matches?"dark":"light"):p;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;window.__vfThemePreference=p;window.__vfThemeMedia=m;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
   <title>VendorFlow Login</title>
+  <link rel="stylesheet" href="./brand.css?v=20261216-01">
   <style>
     * { box-sizing: border-box; }
     .panel{position:relative;padding-top:62px}
@@ -134,7 +135,8 @@
 <body>
   <main class="panel">
     <div class="login-theme"><label for="loginTheme">Theme</label><select id="loginTheme" aria-label="Colour theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
-    <h1>VendorFlow</h1>
+    <img class="login-brand" src="./vendorflow-logo.svg" alt="VendorFlow" width="330" height="79">
+    <h1 class="login-title">Sign in to your workspace</h1>
     <p>Choose the quickest secure way to access your workspace.</p>
 
     <p><a href="#" id="forgotPassword">Forgot Password?</a></p>
