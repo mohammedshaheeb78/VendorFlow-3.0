@@ -52,7 +52,7 @@ async function loadData(){
 }
 async function boot(){
  if(!supabaseUrl||!supabaseKey){show('auth-panel');message('App configuration is missing. Please contact the owner.');return;}
- db=window.supabase.createClient(supabaseUrl,supabaseKey);
+ db=window.supabase.createClient(supabaseUrl,supabaseKey,{auth:{storageKey:'vendorflow-viewer-auth-v1'}});
  db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){ passwordRecovery=true;show('auth-panel');$('auth-form').classList.add('hidden');$('forgot-password').classList.add('hidden');$('recovery-form').classList.remove('hidden');message('Choose a new password for your account.');}});
  const {data,error}=await db.auth.getSession();if(error)throw error;
  if(passwordRecovery){show('auth-panel');$('auth-form').classList.add('hidden');$('forgot-password').classList.add('hidden');$('recovery-form').classList.remove('hidden');return;}
@@ -116,5 +116,6 @@ document.querySelectorAll('.nav-tab').forEach(b=>b.onclick=()=>switchPage(b.data
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>switchPage(b.dataset.goto));
 $('vendor-search').oninput=e=>renderLedgerList(e.target.value);
 $('ledger-vendors').onclick=e=>{const b=e.target.closest('[data-vendor]');if(b)showLedger(b.dataset.vendor);};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{});
 setMode('login');boot().catch(e=>{show('auth-panel');message('Could not open VendorFlow Viewer: '+e.message);});
 })();
