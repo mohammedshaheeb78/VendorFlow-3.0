@@ -52,7 +52,7 @@ async function loadData(){
 }
 async function boot(){
  if(!supabaseUrl||!supabaseKey){show('auth-panel');message('App configuration is missing. Please contact the owner.');return;}
- db=window.supabase.createClient(supabaseUrl,supabaseKey);
+ db=window.supabase.createClient(supabaseUrl,supabaseKey,{auth:{storageKey:'vendorflow-viewer-auth-v1'}});
  db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){ passwordRecovery=true;show('auth-panel');$('auth-form').classList.add('hidden');$('forgot-password').classList.add('hidden');$('recovery-form').classList.remove('hidden');message('Choose a new password for your account.');}});
  const {data,error}=await db.auth.getSession();if(error)throw error;
  if(passwordRecovery){show('auth-panel');$('auth-form').classList.add('hidden');$('forgot-password').classList.add('hidden');$('recovery-form').classList.remove('hidden');return;}
