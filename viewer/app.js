@@ -88,7 +88,7 @@ $('auth-form').onsubmit=async e=>{
  try{
   const email=$('email').value.trim(),password=$('password').value;
   if(authMode==='signup'){
-   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:$('full-name').value.trim()}}});if(error)throw error;
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:$('full-name').value.trim()},emailRedirectTo:window.location.origin+window.location.pathname}});if(error)throw error;
    if(data.session&&data.user){await establish(data.user);}else message('Registration submitted. Check your email to confirm your address, then sign in. Your access will remain pending until the owner approves it.');
   }else{
    const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await establish(data.user);
