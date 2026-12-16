@@ -1253,3 +1253,6 @@ html[data-theme="dark"] #staffDirectoryList .staff-state.active{color:#eafff8!im
 
 /* Keep the Vendor Balance section heading white above the vendor selector. */
 #ledger > h2{color:#fff!important;}
+
+/* Vendor Balance heading: white in dark theme, black in light theme. */
+html[data-theme="light"] #ledger > h2{color:#000!important;}
