@@ -62,6 +62,7 @@ async function loadApprovals(){
 async function boot(){
  if(!supabaseUrl||!supabaseKey){show('auth-panel');message('App configuration is missing. Please contact the owner.');return;}
  db=window.supabase.createClient(supabaseUrl,supabaseKey);
+ db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){ $('auth-form').classList.add('hidden');$('forgot-password').classList.add('hidden');$('recovery-form').classList.remove('hidden');message('Choose a new password for your account.');}});
  const {data,error}=await db.auth.getSession();if(error)throw error;
  if(!data.session){show('auth-panel');return;}
  await establish(data.session.user);
@@ -82,7 +83,31 @@ function subscribe(){
  channel=db.channel('vendorflow-viewer-live').on('postgres_changes',{event:'*',schema:'public'},()=>loadData().catch(e=>{$('connection').textContent='Sync issue';$('last-sync').textContent=e.message;})).subscribe();
 }
 async function signOut(){if(channel)db.removeChannel(channel);await db.auth.signOut();user=null;owner=false;$('signout').classList.add('hidden');show('auth-panel');setMode('login');}
-$('login-tab').onclick=()=>setMode('login');$('signup-tab').onclick=()=>setMode('signup');
+$('login-tab').onclick=()=>{ $('auth-form').classList.remove('hidden');$('recovery-form').classList.add('hidden');$('forgot-password').classList.remove('hidden');setMode('login');};
+$('signup-tab').onclick=()=>{ $('auth-form').classList.remove('hidden');$('recovery-form').classList.add('hidden');$('forgot-password').classList.add('hidden');setMode('signup');};
+$('forgot-password').onclick=async e=>{
+ e.preventDefault();message('');
+ const email=$('email').value.trim();
+ if(!email){message('Enter your email address first, then tap Forgot password?');$('email').focus();return;}
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+  if(error)throw error;
+  message('If an account exists for this email, a password reset link has been sent. Check your inbox.');
+ }catch(err){message(err.message||String(err));}
+};
+$('recovery-form').onsubmit=async e=>{
+ e.preventDefault();message('');
+ const password=$('new-password').value;
+ if(password!==$('confirm-password').value){message('The passwords do not match.');return;}
+ $('save-password').disabled=true;
+ try{
+  const {error}=await db.auth.updateUser({password});if(error)throw error;
+  await db.auth.signOut();
+  $('recovery-form').classList.add('hidden');$('auth-form').classList.remove('hidden');$('forgot-password').classList.remove('hidden');
+  $('recovery-form').reset();setMode('login');message('Password updated successfully. You can now sign in with your new password.');
+ }catch(err){message(err.message||String(err));}
+ finally{$('save-password').disabled=false;}
+};
 $('auth-form').onsubmit=async e=>{
  e.preventDefault();message('');$('auth-submit').disabled=true;
  try{
