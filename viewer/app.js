@@ -6,12 +6,12 @@ const supabaseKey=cfg.supabaseKey;
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n)||0);
 const date=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
-let db, user, owner=false, page='overview', vendors=[], invoices=[], payments=[], channel, authMode='login', passwordRecovery=window.location.hash.includes('type=recovery');
+let db, user, page='overview', vendors=[], invoices=[], payments=[], channel, authMode='login', passwordRecovery=window.location.hash.includes('type=recovery');
 
 function show(id){['auth-panel','pending-panel','rejected-panel','app-panel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function message(s){$('auth-message').textContent=s||'';}
 function setMode(mode){authMode=mode;const signup=mode==='signup';$('signup-tab').classList.toggle('active',signup);$('login-tab').classList.toggle('active',!signup);$('name-label').classList.toggle('hidden',!signup);$('full-name').required=signup;$('password').autocomplete=signup?'new-password':'current-password';$('auth-submit').textContent=signup?'Create account':'Sign in';message('');}
-function switchPage(p){page=p;document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===p));['overview','ledger','admin'].forEach(x=>$(x+'-page').classList.toggle('hidden',x!==p));if(p==='admin')loadApprovals();}
+function switchPage(p){page=p;document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===p));['overview','ledger'].forEach(x=>$(x+'-page').classList.toggle('hidden',x!==p));}
 function balance(v){return Number(v.opening_balance||0)+invoices.filter(i=>i.vendor_id===v.id).reduce((s,i)=>s+Number(i.amount||0),0)-payments.filter(p=>p.vendor_id===v.id).reduce((s,p)=>s+Number(p.amount||0),0);}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){
@@ -50,15 +50,6 @@ async function loadData(){
  vendors=v.data||[];invoices=i.data||[];payments=p.data||[];
  render();$('connection').textContent='Live';$('last-sync').textContent='Last synced '+new Date().toLocaleTimeString();
 }
-async function invokeAdmin(action,extra={}){
- const {data,error}=await db.functions.invoke('viewer-admin',{body:{action,...extra}});
- if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Request failed');return data;
-}
-async function loadApprovals(){
- $('approvals-list').innerHTML='<p class="muted">Loading registrations…</p>';
- try{const r=await invokeAdmin('list');$('pending-count').textContent=r.viewers.length;$('approvals-list').innerHTML=r.viewers.map(v=>'<div class="approval-row"><div><strong>'+escapeHtml(v.display_name||'New viewer')+'</strong><div class="vendor-sub">'+escapeHtml(v.email)+' · '+new Date(v.created_at).toLocaleString()+'</div></div><div class="approval-actions"><button class="approve" data-approve="'+v.user_id+'">Approve</button><button class="reject" data-reject="'+v.user_id+'">Reject</button></div></div>').join('')||'<p class="muted">No pending registrations.</p>';}
- catch(e){$('approvals-list').innerHTML='<p class="message">'+escapeHtml(e.message)+'</p>';}
-}
 async function boot(){
  if(!supabaseUrl||!supabaseKey){show('auth-panel');message('App configuration is missing. Please contact the owner.');return;}
  db=window.supabase.createClient(supabaseUrl,supabaseKey);
@@ -70,8 +61,7 @@ async function boot(){
 }
 async function establish(currentUser){
  user=currentUser;const meta=user.app_metadata||{};
- owner=meta.vendorflow_access==='true';
- if(owner){$('admin-tab').classList.remove('hidden');show('app-panel');$('signout').classList.remove('hidden');await loadData();subscribe();return;}
+ if(meta.vendorflow_access==='true'){show('app-panel');$('signout').classList.remove('hidden');await loadData();subscribe();return;}
  const {data:profile,error}=await db.from('viewer_profiles').select('status').eq('user_id',user.id).maybeSingle();
  if(error)throw error;
  if(!profile){show('pending-panel');$('signout').classList.remove('hidden');return;}
@@ -83,7 +73,7 @@ function subscribe(){
  if(channel)db.removeChannel(channel);
  channel=db.channel('vendorflow-viewer-live').on('postgres_changes',{event:'*',schema:'public'},()=>loadData().catch(e=>{$('connection').textContent='Sync issue';$('last-sync').textContent=e.message;})).subscribe();
 }
-async function signOut(){if(channel)db.removeChannel(channel);await db.auth.signOut();user=null;owner=false;$('signout').classList.add('hidden');show('auth-panel');setMode('login');}
+async function signOut(){if(channel)db.removeChannel(channel);await db.auth.signOut();user=null;$('signout').classList.add('hidden');show('auth-panel');setMode('login');}
 $('login-tab').onclick=()=>{ $('auth-form').classList.remove('hidden');$('recovery-form').classList.add('hidden');$('forgot-password').classList.remove('hidden');setMode('login');};
 $('signup-tab').onclick=()=>{ $('auth-form').classList.remove('hidden');$('recovery-form').classList.add('hidden');$('forgot-password').classList.add('hidden');setMode('signup');};
 $('forgot-password').onclick=async e=>{
@@ -126,12 +116,5 @@ document.querySelectorAll('.nav-tab').forEach(b=>b.onclick=()=>switchPage(b.data
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>switchPage(b.dataset.goto));
 $('vendor-search').oninput=e=>renderLedgerList(e.target.value);
 $('ledger-vendors').onclick=e=>{const b=e.target.closest('[data-vendor]');if(b)showLedger(b.dataset.vendor);};
-$('refresh-approvals').onclick=loadApprovals;
-$('approvals-list').onclick=async e=>{
- const a=e.target.closest('[data-approve]'),r=e.target.closest('[data-reject]');if(!a&&!r)return;
- const id=(a||r).dataset.approve||(r&&r.dataset.reject);const action=a?'approve':'reject';
- if(!confirm((a?'Approve':'Reject')+' this viewer account?'))return;
- try{await invokeAdmin(action,{user_id:id});await loadApprovals();}catch(err){alert(err.message);}
-};
 setMode('login');boot().catch(e=>{show('auth-panel');message('Could not open VendorFlow Viewer: '+e.message);});
 })();
