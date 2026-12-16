@@ -1303,3 +1303,8 @@ html[data-theme="dark"] .vendor-due-status.due-today{
  background:#594522!important;border:1px solid #a77d3e;color:#ffe6b2!important;
 }
 html[data-theme="dark"] .vendor-due-status.due-today::before{color:#ffd071;text-shadow:0 0 8px rgba(255,208,113,.35)}
+
+/* Keep payment reminder status warning beside its credit-period label. */
+.vendor-due-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:5px}
+.vendor-due-main .vendor-due-meta .credit-period-pill{margin-top:0}
+.vendor-due-meta .vendor-due-status{white-space:nowrap}
