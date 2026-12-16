@@ -3,7 +3,7 @@ const $=x=>document.getElementById(x),cash=n=>'₹'+Number(n||0).toLocaleString(
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showApp(){ $('setup').hidden=true;$('app').hidden=false;$('logout').hidden=false; }
 function showSetup(message=''){ $('setup').hidden=false;$('app').hidden=true;$('logout').hidden=true;if(message)$('msg').textContent=message; }
-function tab(t){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==t);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t))}
+function tab(t){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==t);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='viewerApprovals')loadViewerApprovals();}
 window.tab=tab;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function name(id){return data.vendors.find(v=>v.id===id)?.name||'Vendor'}
@@ -85,6 +85,12 @@ window.del=async(t,id)=>{
 $('form').onsubmit=async e=>{e.preventDefault();let obj=Object.fromEntries(new FormData(e.target));for(let k of ['amount','opening_balance'])if(k in obj)obj[k]=Number(obj[k]||0);if(editing.t==='payments'&&!['UPI','NEFT','CHEQUE','CASH'].includes(String(obj.mode||'').toUpperCase()))return alert('Please choose a payment mode.');if(editing.t==='invoices'){const days=Number(obj.due_days);if(!obj.invoice_date||!obj.due_days||!Number.isInteger(days)||days<1)return alert('Please enter a valid Due days value of at least 1.');obj.due_date=addDaysToDate(obj.invoice_date,days);if(!obj.due_date)return alert('Please enter a valid invoice date and due days.');delete obj.due_days;}let q=editing.id?db.from(editing.t).update(obj).eq('id',editing.id):db.from(editing.t).insert(obj);let {error}=await q;if(error)alert(error.message);else{$('dlg').close();await load()}};
 async function load(){ $('status').textContent='Syncing…';for(let t of Object.keys(data)){let r=await db.from(t).select('*').order('created_at');if(r.error){$('status').textContent='Sync issue';alert(r.error.message);return}data[t]=r.data||[]}render();renderVendorDues();if(window.loadStaffData)await window.loadStaffData();$('status').textContent='Connected · Synced'}
 
+$('refreshViewerApprovals').onclick=loadViewerApprovals;
+$('viewerApprovalsList').onclick=e=>{
+ const approve=e.target.closest('[data-viewer-approve]'),reject=e.target.closest('[data-viewer-reject]');
+ if(approve)updateViewerApproval('approve',approve.dataset.viewerApprove);
+ if(reject)updateViewerApproval('reject',reject.dataset.viewerReject);
+};
 async function startClient(url,key){
  db=window.supabase.createClient(url,key,{auth:{experimental:{passkey:true}}});
 
@@ -115,6 +121,7 @@ async function startClient(url,key){
   window.location.replace('./login.html');
   return;
  }
+ $('viewerApprovalsNav').hidden=false;
  localStorage.setItem('vf_url',url);
  localStorage.setItem('vf_key',key);
  showApp();
@@ -124,6 +131,21 @@ async function startClient(url,key){
  channel=db.channel('vendorflow-live')
   .on('postgres_changes',{event:'*',schema:'public'},()=>load())
   .subscribe();
+}
+async function loadViewerApprovals(){
+ const host=$('viewerApprovalsList');if(!host)return;
+ host.innerHTML='<p class="muted">Loading registrations…</p>';
+ try{
+  const {data,error}=await db.functions.invoke('viewer-admin',{body:{action:'list'}});
+  if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Could not load viewer registrations.');
+  const viewers=data.viewers||[];
+  host.innerHTML=viewers.map(v=>'<article style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px;margin:10px 0;border:1px solid #dbe5f0;border-radius:13px;background:var(--card,#fff)"><div><strong>'+esc(v.display_name||'New viewer')+'</strong><div class="muted">'+esc(v.email||'')+' · '+esc(new Date(v.created_at).toLocaleString())+'</div></div><div style="display:flex;gap:8px"><button class="primary" type="button" data-viewer-approve="'+esc(v.user_id)+'">Approve</button><button class="secondary" type="button" data-viewer-reject="'+esc(v.user_id)+'">Reject</button></div></article>').join('')||'<p class="muted">No pending registrations.</p>';
+ }catch(error){host.innerHTML='<p class="message">'+esc(error.message||String(error))+'</p>';}
+}
+async function updateViewerApproval(action,userId){
+ if(!confirm((action==='approve'?'Approve':'Reject')+' this Viewer account?'))return;
+ try{const {data,error}=await db.functions.invoke('viewer-admin',{body:{action,user_id:userId}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Could not update viewer access.');await loadViewerApprovals();}
+ catch(error){alert(error.message||String(error));}
 }
 function errorAccess(error,access){
  return !!error || !access?.ok;
