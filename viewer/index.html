@@ -26,6 +26,12 @@
       <label>Password<input id="password" type="password" autocomplete="current-password" required minlength="8"></label>
       <button id="auth-submit" class="primary" type="submit">Sign in</button>
     </form>
+    <a id="forgot-password" class="text-button" href="#">Forgot password?</a>
+    <form id="recovery-form" class="hidden">
+      <label>New password<input id="new-password" type="password" autocomplete="new-password" required minlength="8"></label>
+      <label>Confirm new password<input id="confirm-password" type="password" autocomplete="new-password" required minlength="8"></label>
+      <button id="save-password" class="primary" type="submit">Update password</button>
+    </form>
     <p id="auth-message" class="message" role="status"></p>
     <p class="small-note">New accounts require approval by the VendorFlow owner before business information is visible.</p>
   </div>
