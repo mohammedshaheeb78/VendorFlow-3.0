@@ -6,7 +6,7 @@ const supabaseKey=cfg.supabaseKey;
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n)||0);
 const date=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
-let db, user, owner=false, page='overview', vendors=[], invoices=[], payments=[], channel, authMode='login';
+let db, user, owner=false, page='overview', vendors=[], invoices=[], payments=[], channel, authMode='login', passwordRecovery=window.location.hash.includes('type=recovery');
 
 function show(id){['auth-panel','pending-panel','rejected-panel','app-panel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function message(s){$('auth-message').textContent=s||'';}
@@ -62,8 +62,9 @@ async function loadApprovals(){
 async function boot(){
  if(!supabaseUrl||!supabaseKey){show('auth-panel');message('App configuration is missing. Please contact the owner.');return;}
  db=window.supabase.createClient(supabaseUrl,supabaseKey);
- db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){ $('auth-form').classList.add('hidden');$('forgot-password').classList.add('hidden');$('recovery-form').classList.remove('hidden');message('Choose a new password for your account.');}});
+ db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){ passwordRecovery=true;show('auth-panel');$('auth-form').classList.add('hidden');$('forgot-password').classList.add('hidden');$('recovery-form').classList.remove('hidden');message('Choose a new password for your account.');}});
  const {data,error}=await db.auth.getSession();if(error)throw error;
+ if(passwordRecovery){show('auth-panel');$('auth-form').classList.add('hidden');$('forgot-password').classList.add('hidden');$('recovery-form').classList.remove('hidden');return;}
  if(!data.session){show('auth-panel');return;}
  await establish(data.session.user);
 }
