@@ -1259,7 +1259,7 @@ html[data-theme="light"] #ledger > h2{color:#000!important;}
 
 
 /* Compact transparent bottom connection footer. */
-.connection-footer{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:4px 12px calc(4px + env(safe-area-inset-bottom));background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+.connection-footer{position:fixed!important;z-index:9999;left:0;right:0;bottom:0!important;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:4px 12px calc(4px + env(safe-area-inset-bottom));background:transparent;border:0;box-shadow:none;backdrop-filter:none}
 .connection-footer .status{display:inline-flex;align-items:center;background:rgba(50,103,233,.12);border:1px solid rgba(50,103,233,.22);color:var(--vf-ink);border-radius:20px;padding:2px 7px;font-size:10px;font-weight:700}
 .connection-footer .sync-note{margin:0;padding:0;background:transparent;color:var(--vf-muted);font-size:10px;font-weight:550}
 html[data-theme="dark"] .connection-footer .status{background:rgba(99,145,255,.18);border-color:rgba(130,166,255,.3);color:#e5edff}
