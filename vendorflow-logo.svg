@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 220" role="img" aria-labelledby="title">
+ <title id="title">VendorFlow</title>
+ <defs>
+  <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0878ff"/><stop offset=".55" stop-color="#05c9f4"/><stop offset="1" stop-color="#65e9ed"/></linearGradient>
+  <linearGradient id="white" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9d8ff"/></linearGradient>
+ </defs>
+ <g transform="translate(8 10) scale(.39)">
+  <path d="M58 154h85c21 0 39 10 52 29l70 103c9 14 22 21 37 21 13 0 25-5 36-16l74-78c15-16 34-24 56-24h14l-94 105c-24 27-52 40-85 40-34 0-61-14-83-43l-69-91c-7-9-15-14-26-14H58Z" fill="url(#white)"/>
+  <path d="M216 308l99-126c29-37 66-55 112-55h38l-55 61h-19c-20 0-35 7-48 22l-80 92c-14 16-29 27-47 33Z" fill="url(#cyan)"/>
+  <path d="M235 333l92-105c25-29 57-44 96-44h28l-47 53h-10c-17 0-30 6-42 19l-63 72c-16 18-34 29-54 33Z" fill="#0878ff"/>
+ </g>
+ <text x="235" y="137" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="91" font-weight="750" letter-spacing="-4" fill="#10264c">Vendor</text>
+ <text x="566" y="137" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="91" font-weight="750" letter-spacing="-4" fill="#087ee8">Flow</text>
+ <path d="M240 164c164-33 360-33 565 0" fill="none" stroke="url(#cyan)" stroke-width="5" stroke-linecap="round"/>
+</svg>
