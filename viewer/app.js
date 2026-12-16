@@ -1,0 +1,111 @@
+(() => {
+'use strict';
+const cfg=window.VENDORFLOW_CONFIG||{};
+const supabaseUrl=cfg.supabaseUrl;
+const supabaseKey=cfg.supabaseKey;
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n)||0);
+const date=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
+let db, user, owner=false, page='overview', vendors=[], invoices=[], payments=[], channel, authMode='login';
+
+function show(id){['auth-panel','pending-panel','rejected-panel','app-panel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function message(s){$('auth-message').textContent=s||'';}
+function setMode(mode){authMode=mode;const signup=mode==='signup';$('signup-tab').classList.toggle('active',signup);$('login-tab').classList.toggle('active',!signup);$('name-label').classList.toggle('hidden',!signup);$('full-name').required=signup;$('password').autocomplete=signup?'new-password':'current-password';$('auth-submit').textContent=signup?'Create account':'Sign in';message('');}
+function switchPage(p){page=p;document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===p));['overview','ledger','admin'].forEach(x=>$(x+'-page').classList.toggle('hidden',x!==p));if(p==='admin')loadApprovals();}
+function balance(v){return Number(v.opening_balance||0)+invoices.filter(i=>i.vendor_id===v.id).reduce((s,i)=>s+Number(i.amount||0),0)-payments.filter(p=>p.vendor_id===v.id).reduce((s,p)=>s+Number(p.amount||0),0);}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ $('metric-vendors').textContent=vendors.length;
+ $('metric-invoices').textContent=invoices.length;
+ $('metric-payments').textContent=payments.length;
+ $('metric-outstanding').textContent=money(vendors.reduce((s,v)=>s+balance(v),0));
+ const sorted=[...vendors].sort((a,b)=>balance(b)-balance(a));
+ $('overview-vendors').innerHTML=sorted.map(v=>'<div class="vendor-row"><div><div class="vendor-name">'+escapeHtml(v.name)+'</div><div class="vendor-sub">'+escapeHtml(v.code||v.phone||'Vendor')+'</div></div><div class="vendor-balance">'+money(balance(v))+'</div></div>').join('')||'<p class="muted">No vendors found.</p>';
+ const today=new Date().toISOString().slice(0,10);
+ const due=invoices.filter(i=>i.due_date&&i.due_date<=new Date(Date.now()+7*86400000).toISOString().slice(0,10)).map(i=>({...i,vendor:vendors.find(v=>v.id===i.vendor_id)})).filter(i=>i.vendor);
+ due.sort((a,b)=>String(a.due_date).localeCompare(String(b.due_date)));
+ $('reminders').innerHTML=due.slice(0,10).map(i=>{const status=i.due_date<today?'Overdue':i.due_date===today?'Due today':'Upcoming';return '<div class="reminder-row"><div><strong>'+escapeHtml(i.vendor.name)+'</strong><div class="vendor-sub">'+escapeHtml(i.invoice_no||'Invoice')+' · '+date(i.due_date)+'</div></div><span class="status-pill '+(status==='Overdue'?'overdue':status==='Due today'?'due-today':'upcoming')+'">'+status+'</span></div>'}).join('')||'<p class="muted">No upcoming invoices in the next seven days.</p>';
+ renderLedgerList($('vendor-search').value||'');
+}
+function renderLedgerList(filter=''){
+ const list=vendors.filter(v=>(v.name+' '+(v.code||'')+' '+(v.phone||'')).toLowerCase().includes(filter.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name));
+ $('ledger-vendors').innerHTML=list.map(v=>'<div class="vendor-row"><button data-vendor="'+v.id+'"><div class="vendor-name">'+escapeHtml(v.name)+'</div><div class="vendor-sub">'+escapeHtml(v.code||v.phone||'Tap to view complete history')+'</div></button><div class="vendor-balance">'+money(balance(v))+'</div></div>').join('')||'<p class="muted">No matching vendors.</p>';
+}
+function showLedger(id){
+ const v=vendors.find(x=>x.id===id);if(!v)return;
+ const rows=[
+  ...invoices.filter(x=>x.vendor_id===id).map(x=>({date:x.invoice_date,sort:0,type:'Invoice',desc:x.invoice_no||'Invoice',amount:Number(x.amount||0),extra:x.due_date?'Due '+date(x.due_date):''})),
+  ...payments.filter(x=>x.vendor_id===id).map(x=>({date:x.payment_date,sort:1,type:'Payment',desc:'Payment · '+(x.mode||'')+(x.reference?' · '+x.reference:''),amount:-Number(x.amount||0),extra:x.account_name||''}))
+ ].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||a.sort-b.sort);
+ let running=Number(v.opening_balance||0);
+ const body=rows.map(r=>{running+=r.amount;return '<tr><td>'+date(r.date)+'</td><td>'+r.type+'</td><td>'+escapeHtml(r.desc)+'<div class="vendor-sub">'+escapeHtml(r.extra)+'</div></td><td>'+money(Math.abs(r.amount))+'</td><td>'+money(running)+'</td></tr>'}).join('');
+ $('ledger-detail').classList.remove('hidden');
+ $('ledger-detail').innerHTML='<div class="panel-heading"><div><h2>'+escapeHtml(v.name)+'</h2><p>Complete transaction history · Read only</p></div><button id="close-ledger" class="quiet">Close</button></div><div class="balance-summary"><div class="balance-chip">Opening balance<strong>'+money(v.opening_balance)+'</strong></div><div class="balance-chip">Invoices<strong>'+money(invoices.filter(x=>x.vendor_id===id).reduce((s,x)=>s+Number(x.amount||0),0))+'</strong></div><div class="balance-chip">Payments<strong>'+money(payments.filter(x=>x.vendor_id===id).reduce((s,x)=>s+Number(x.amount||0),0))+'</strong></div><div class="balance-chip">Closing balance<strong>'+money(balance(v))+'</strong></div></div><div class="table-wrap"><table class="ledger-table"><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Balance</th></tr></thead><tbody><tr><td>—</td><td>Opening</td><td>Opening balance</td><td>—</td><td>'+money(v.opening_balance)+'</td></tr>'+body+'</tbody></table></div>';
+ $('close-ledger').onclick=()=>$('ledger-detail').classList.add('hidden');
+}
+async function loadData(){
+ $('connection').textContent='Syncing';
+ const [v,i,p]=await Promise.all([db.from('vendors').select('*').order('name'),db.from('invoices').select('*').order('invoice_date'),db.from('payments').select('*').order('payment_date')]);
+ const err=v.error||i.error||p.error;if(err)throw err;
+ vendors=v.data||[];invoices=i.data||[];payments=p.data||[];
+ render();$('connection').textContent='Live';$('last-sync').textContent='Last synced '+new Date().toLocaleTimeString();
+}
+async function invokeAdmin(action,extra={}){
+ const {data,error}=await db.functions.invoke('viewer-admin',{body:{action,...extra}});
+ if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Request failed');return data;
+}
+async function loadApprovals(){
+ $('approvals-list').innerHTML='<p class="muted">Loading registrations…</p>';
+ try{const r=await invokeAdmin('list');$('pending-count').textContent=r.viewers.length;$('approvals-list').innerHTML=r.viewers.map(v=>'<div class="approval-row"><div><strong>'+escapeHtml(v.display_name||'New viewer')+'</strong><div class="vendor-sub">'+escapeHtml(v.email)+' · '+new Date(v.created_at).toLocaleString()+'</div></div><div class="approval-actions"><button class="approve" data-approve="'+v.user_id+'">Approve</button><button class="reject" data-reject="'+v.user_id+'">Reject</button></div></div>').join('')||'<p class="muted">No pending registrations.</p>';}
+ catch(e){$('approvals-list').innerHTML='<p class="message">'+escapeHtml(e.message)+'</p>';}
+}
+async function boot(){
+ if(!supabaseUrl||!supabaseKey){show('auth-panel');message('App configuration is missing. Please contact the owner.');return;}
+ db=window.supabase.createClient(supabaseUrl,supabaseKey);
+ const {data,error}=await db.auth.getSession();if(error)throw error;
+ if(!data.session){show('auth-panel');return;}
+ await establish(data.session.user);
+}
+async function establish(currentUser){
+ user=currentUser;const meta=user.app_metadata||{};
+ owner=meta.vendorflow_access==='true';
+ if(owner){$('admin-tab').classList.remove('hidden');show('app-panel');$('signout').classList.remove('hidden');await loadData();subscribe();return;}
+ const {data:profile,error}=await db.from('viewer_profiles').select('status').eq('user_id',user.id).maybeSingle();
+ if(error)throw error;
+ if(!profile){show('pending-panel');$('signout').classList.remove('hidden');return;}
+ if(profile.status==='rejected'){show('rejected-panel');$('signout').classList.remove('hidden');return;}
+ if(profile.status!=='approved'||meta.vendorflow_viewer!=='true'||meta.viewer_approved!=='true'){show('pending-panel');$('signout').classList.remove('hidden');return;}
+ show('app-panel');$('signout').classList.remove('hidden');await loadData();subscribe();
+}
+function subscribe(){
+ if(channel)db.removeChannel(channel);
+ channel=db.channel('vendorflow-viewer-live').on('postgres_changes',{event:'*',schema:'public'},()=>loadData().catch(e=>{$('connection').textContent='Sync issue';$('last-sync').textContent=e.message;})).subscribe();
+}
+async function signOut(){if(channel)db.removeChannel(channel);await db.auth.signOut();user=null;owner=false;$('signout').classList.add('hidden');show('auth-panel');setMode('login');}
+$('login-tab').onclick=()=>setMode('login');$('signup-tab').onclick=()=>setMode('signup');
+$('auth-form').onsubmit=async e=>{
+ e.preventDefault();message('');$('auth-submit').disabled=true;
+ try{
+  const email=$('email').value.trim(),password=$('password').value;
+  if(authMode==='signup'){
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:$('full-name').value.trim()}}});if(error)throw error;
+   if(data.session&&data.user){await establish(data.user);}else message('Registration submitted. Check your email to confirm your address, then sign in. Your access will remain pending until the owner approves it.');
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await establish(data.user);
+  }
+ }catch(err){message(err.message||String(err));}finally{$('auth-submit').disabled=false;}
+};
+$('signout').onclick=signOut;$('pending-signout').onclick=signOut;$('rejected-signout').onclick=signOut;
+document.querySelectorAll('.nav-tab').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>switchPage(b.dataset.goto));
+$('vendor-search').oninput=e=>renderLedgerList(e.target.value);
+$('ledger-vendors').onclick=e=>{const b=e.target.closest('[data-vendor]');if(b)showLedger(b.dataset.vendor);};
+$('refresh-approvals').onclick=loadApprovals;
+$('approvals-list').onclick=async e=>{
+ const a=e.target.closest('[data-approve]'),r=e.target.closest('[data-reject]');if(!a&&!r)return;
+ const id=(a||r).dataset.approve||(r&&r.dataset.reject);const action=a?'approve':'reject';
+ if(!confirm((a?'Approve':'Reject')+' this viewer account?'))return;
+ try{await invokeAdmin(action,{user_id:id});await loadApprovals();}catch(err){alert(err.message);}
+};
+setMode('login');boot().catch(e=>{show('auth-panel');message('Could not open VendorFlow Viewer: '+e.message);});
+})();
