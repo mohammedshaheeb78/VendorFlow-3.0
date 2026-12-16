@@ -1266,3 +1266,11 @@ html[data-theme="dark"] .connection-footer .status{background:rgba(99,145,255,.1
 html[data-theme="dark"] .connection-footer .sync-note{color:#c4d1e4}
 main{padding-bottom:54px}
 @media(max-width:520px){.connection-footer{gap:5px;padding:3px 8px calc(3px + env(safe-area-inset-bottom))}.connection-footer .sync-note{font-size:9px;text-align:center}.connection-footer .status{font-size:9px;padding:2px 6px}main{padding-bottom:58px}}
+
+
+/* Header lock action: compact red power icon in both themes. */
+header .power-lock-button{display:inline-grid;place-items:center;width:42px;min-width:42px;height:42px;min-height:42px;padding:8px;background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:12px;color:#ff5b5b!important;box-shadow:none!important}
+header .power-lock-button svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="light"] header .power-lock-button{color:#ff4545!important}
+html[data-theme="dark"] header .power-lock-button{color:#ff626b!important;background:rgba(255,255,255,.10)!important;border-color:rgba(255,110,120,.38)!important}
+header .power-lock-button:hover{background:rgba(255,70,80,.16)!important;box-shadow:0 0 0 3px rgba(255,70,80,.12)!important}
