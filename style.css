@@ -1199,3 +1199,53 @@ html[data-theme="dark"] #payrollList .payroll-record small{color:#d1deef}
  #vendorsList .record,#staffDirectoryList .record,#attendanceList .attendance-row,#leaveList .record,#payrollList .payroll-record{padding-left:60px}
  #vendorsList .record:before,#staffDirectoryList .record:before,#attendanceList .attendance-row:before,#leaveList .record:before,#payrollList .payroll-record:before{left:12px;top:14px;width:34px;height:34px}
 }
+
+
+/* System/Dark mode contrast repair: force readable jewel cards in the installed PWA. */
+html[data-theme="dark"] #vendorsList > .record,
+html[data-theme="dark"] #staffDirectoryList > .record{
+ color:#f4f7ff!important;
+ background:linear-gradient(120deg,#203f68 0%,#192d45 78%)!important;
+ border:1px solid #45658b!important;
+ border-left:5px solid #5792ff!important;
+}
+html[data-theme="dark"] #vendorsList > .record:nth-child(4n+2),
+html[data-theme="dark"] #staffDirectoryList > .record:nth-child(4n+2){
+ background:linear-gradient(120deg,#18594f 0%,#1a3040 78%)!important;
+ border-color:#34796d!important;border-left:5px solid #35c6a4!important;
+}
+html[data-theme="dark"] #vendorsList > .record:nth-child(4n+3),
+html[data-theme="dark"] #staffDirectoryList > .record:nth-child(4n+3){
+ background:linear-gradient(120deg,#49396f 0%,#222d45 78%)!important;
+ border-color:#6d5b9b!important;border-left:5px solid #a58aff!important;
+}
+html[data-theme="dark"] #vendorsList > .record:nth-child(4n+4),
+html[data-theme="dark"] #staffDirectoryList > .record:nth-child(4n+4){
+ background:linear-gradient(120deg,#604728 0%,#2b3041 78%)!important;
+ border-color:#8a6a40!important;border-left:5px solid #f0bd65!important;
+}
+html[data-theme="dark"] #vendorsList > .record *,
+html[data-theme="dark"] #staffDirectoryList > .record *{
+ color:#e5edf9;
+}
+html[data-theme="dark"] #vendorsList > .record > b,
+html[data-theme="dark"] #staffDirectoryList > .record :is(b,strong){
+ color:#fff!important;
+}
+html[data-theme="dark"] #vendorsList > .record > small,
+html[data-theme="dark"] #staffDirectoryList > .record > small{
+ color:#d1deef!important;
+}
+html[data-theme="dark"] #vendorsList > .record:before,
+html[data-theme="dark"] #staffDirectoryList > .record:before{
+ color:#fff!important;
+}
+html[data-theme="dark"] #vendorsList > .record:nth-child(4n+1):before,
+html[data-theme="dark"] #staffDirectoryList > .record:nth-child(4n+1):before{background:#397fce!important}
+html[data-theme="dark"] #vendorsList > .record:nth-child(4n+2):before,
+html[data-theme="dark"] #staffDirectoryList > .record:nth-child(4n+2):before{background:#13a58b!important}
+html[data-theme="dark"] #vendorsList > .record:nth-child(4n+3):before,
+html[data-theme="dark"] #staffDirectoryList > .record:nth-child(4n+3):before{background:#8968dc!important}
+html[data-theme="dark"] #vendorsList > .record:nth-child(4n+4):before,
+html[data-theme="dark"] #staffDirectoryList > .record:nth-child(4n+4):before{background:#c18a43!important}
+html[data-theme="dark"] #staffDirectoryList .staff-state.active{color:#eafff8!important}
