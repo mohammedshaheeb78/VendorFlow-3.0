@@ -1282,3 +1282,24 @@ header .theme-control-icon{width:18px;height:18px;fill:none;stroke:currentColor;
 header .theme-control select{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer;}
 header .theme-control:focus-within{outline:3px solid #ffcb55;outline-offset:2px;}
 @media(max-width:520px){header .head-actions{gap:7px}header .theme-control{width:33px;height:33px;min-width:33px}}
+
+
+/* Payment reminder status icons: clear semantic warning colours in dark mode. */
+.vendor-due-status{display:inline-flex;align-items:center;gap:5px}
+.vendor-due-status.overdue::before,
+.vendor-due-status.due-soon::before,
+.vendor-due-status.due-today::before{
+ content:"⚠";display:inline-grid;place-items:center;font-size:12px;line-height:1;font-weight:900;
+}
+html[data-theme="dark"] .vendor-due-status.overdue{
+ background:#592f3b!important;border:1px solid #a95668;color:#ffd5dc!important;
+}
+html[data-theme="dark"] .vendor-due-status.overdue::before{color:#ff8799;text-shadow:0 0 8px rgba(255,135,153,.35)}
+html[data-theme="dark"] .vendor-due-status.due-soon{
+ background:#243f68!important;border:1px solid #4d78b5;color:#d5e7ff!important;
+}
+html[data-theme="dark"] .vendor-due-status.due-soon::before{color:#8fc3ff;text-shadow:0 0 8px rgba(143,195,255,.35)}
+html[data-theme="dark"] .vendor-due-status.due-today{
+ background:#594522!important;border:1px solid #a77d3e;color:#ffe6b2!important;
+}
+html[data-theme="dark"] .vendor-due-status.due-today::before{color:#ffd071;text-shadow:0 0 8px rgba(255,208,113,.35)}
