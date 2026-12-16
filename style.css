@@ -823,3 +823,131 @@ html[data-theme="dark"] .staff-state{background:#205342;color:#b8f4d8;border-col
 html[data-theme="dark"] .staff-state.inactive{background:#35465b;color:#d0dbea}
 html[data-theme="dark"] .danger{background:#572f38;color:#ffd0d0;border-color:#80505a}
 html[data-theme="dark"] .secondary{background:#2a4058;color:#e2edfa;border-color:#49627d}
+
+
+/* Premium colour direction — saturated jewel accents, balanced surfaces and clear hierarchy. */
+:root{
+ --vf-premium-blue:#3978f6;
+ --vf-premium-cyan:#19a8c7;
+ --vf-premium-teal:#10a98b;
+ --vf-premium-violet:#8660e8;
+ --vf-premium-rose:#e45f8d;
+ --vf-premium-amber:#e5a43b;
+ --vf-premium-green:#22a875;
+ --vf-premium-shadow:0 14px 34px rgba(31,76,132,.12);
+}
+html[data-theme="light"]{
+ --vf-premium-page:#f2f6fc;
+ --vf-premium-card:#ffffff;
+ --vf-premium-card-alt:#f7faff;
+ --vf-premium-ink:#172b46;
+ --vf-premium-muted:#5a6f89;
+ --vf-premium-line:#dce6f3;
+ --vf-premium-shadow:0 14px 34px rgba(31,76,132,.10);
+}
+html[data-theme="dark"]{
+ --vf-premium-page:#0c1728;
+ --vf-premium-card:#17263b;
+ --vf-premium-card-alt:#1c3049;
+ --vf-premium-ink:#f4f7ff;
+ --vf-premium-muted:#c2d0e3;
+ --vf-premium-line:#354c68;
+ --vf-premium-shadow:0 16px 36px rgba(0,0,0,.28);
+}
+/* Richer page atmosphere without lowering text contrast. */
+html[data-theme="light"] body{background:radial-gradient(ellipse at 8% 0%,#e2efff 0,transparent 38%),radial-gradient(ellipse at 96% 18%,#e4f7f3 0,transparent 30%),var(--vf-premium-page)}
+html[data-theme="dark"] body{background:radial-gradient(ellipse at 0% 0%,#162e50 0,transparent 38%),radial-gradient(ellipse at 100% 26%,#123b45 0,transparent 32%),var(--vf-premium-page)}
+/* Main workspaces stay elegant; nested records carry the brighter colour accents. */
+html[data-theme="light"] :is(.panel,.view:not(#dashboard),.chart-card,.ledger-history,.vendor-dues,.staff-pane,.payroll-summary){
+ background:linear-gradient(145deg,#fff 0%,#f8fbff 70%,#f3f8ff 100%);
+ border-color:#dce7f5;color:var(--vf-premium-ink);box-shadow:var(--vf-premium-shadow);
+}
+html[data-theme="dark"] :is(.panel,.view:not(#dashboard),.chart-card,.ledger-history,.vendor-dues,.staff-pane,.payroll-summary){
+ background:linear-gradient(145deg,#1a2b42 0%,#17263a 68%,#1b3045 100%);
+ border-color:#3b526e;color:var(--vf-premium-ink);box-shadow:var(--vf-premium-shadow);
+}
+/* Colour-coded records: each card has one clear jewel-tone accent, not a washed-out rainbow. */
+html[data-theme="light"] .record,
+html[data-theme="light"] .vendor-due-row,
+html[data-theme="light"] .ledger-transaction-row{
+ background:linear-gradient(115deg,#fff 0%,#f7faff 100%);
+ border:1px solid #dce6f2;color:#1a304b;box-shadow:0 7px 20px rgba(28,67,112,.07);
+}
+html[data-theme="dark"] .record,
+html[data-theme="dark"] .vendor-due-row,
+html[data-theme="dark"] .ledger-transaction-row{
+ background:linear-gradient(115deg,#20334b 0%,#192a40 100%);
+ border:1px solid #405873;color:#eef4ff;box-shadow:0 8px 22px rgba(0,0,0,.16);
+}
+html[data-theme="light"] .record:nth-child(4n+1){border-left:4px solid #3978f6;background:linear-gradient(110deg,#f0f5ff,#fff 44%)}
+html[data-theme="light"] .record:nth-child(4n+2){border-left:4px solid #10a98b;background:linear-gradient(110deg,#eaf9f5,#fff 44%)}
+html[data-theme="light"] .record:nth-child(4n+3){border-left:4px solid #8660e8;background:linear-gradient(110deg,#f3efff,#fff 44%)}
+html[data-theme="light"] .record:nth-child(4n+4){border-left:4px solid #e5a43b;background:linear-gradient(110deg,#fff6e8,#fff 44%)}
+html[data-theme="dark"] .record:nth-child(4n+1){border-left:4px solid #5792ff;background:linear-gradient(110deg,#203c60,#1a2c43 58%)}
+html[data-theme="dark"] .record:nth-child(4n+2){border-left:4px solid #35c6a4;background:linear-gradient(110deg,#1d4948,#1a2d40 58%)}
+html[data-theme="dark"] .record:nth-child(4n+3){border-left:4px solid #a58aff;background:linear-gradient(110deg,#3a315c,#1e2c43 58%)}
+html[data-theme="dark"] .record:nth-child(4n+4){border-left:4px solid #f0bd65;background:linear-gradient(110deg,#4b3b2b,#202e42 58%)}
+/* Dashboard stat tiles each get a distinct, coordinated accent. */
+html[data-theme="light"] .stats article:nth-child(4n+1){background:linear-gradient(145deg,#edf4ff,#fff 72%);border-color:#cbdcff}
+html[data-theme="light"] .stats article:nth-child(4n+2){background:linear-gradient(145deg,#e8f8f3,#fff 72%);border-color:#c5e9dc}
+html[data-theme="light"] .stats article:nth-child(4n+3){background:linear-gradient(145deg,#f2edff,#fff 72%);border-color:#ddd2ff}
+html[data-theme="light"] .stats article:nth-child(4n+4){background:linear-gradient(145deg,#fff4e5,#fff 72%);border-color:#f2dfbd}
+html[data-theme="dark"] .stats article:nth-child(4n+1){background:linear-gradient(145deg,#1d416b,#1a2b42 78%);border-color:#3d6594}
+html[data-theme="dark"] .stats article:nth-child(4n+2){background:linear-gradient(145deg,#1d514a,#192e40 78%);border-color:#36796d}
+html[data-theme="dark"] .stats article:nth-child(4n+3){background:linear-gradient(145deg,#44396c,#202d44 78%);border-color:#65558f}
+html[data-theme="dark"] .stats article:nth-child(4n+4){background:linear-gradient(145deg,#59452d,#2a3041 78%);border-color:#8b6b40}
+html[data-theme="dark"] .stats article :is(h3,h4,strong,b){color:#f7f9ff}
+html[data-theme="light"] .stats article :is(h3,h4,strong,b){color:#172f4c}
+/* Staff metrics: bold, recognisable colour families in both themes. */
+html[data-theme="light"] .staff-metric-blue{background:linear-gradient(145deg,#dceaff,#f4f8ff);border-color:#b8d2ff;color:#173d75}
+html[data-theme="light"] .staff-metric-green{background:linear-gradient(145deg,#d8f5e9,#f1fbf6);border-color:#afe5d0;color:#155c49}
+html[data-theme="light"] .staff-metric-coral{background:linear-gradient(145deg,#ffe3e6,#fff4f4);border-color:#f4c1cb;color:#85384d}
+html[data-theme="light"] .staff-metric-violet{background:linear-gradient(145deg,#e9e0ff,#f7f3ff);border-color:#d0c1ff;color:#4d3b8a}
+html[data-theme="dark"] .staff-metric-blue{background:linear-gradient(145deg,#24528b,#1b3656);border-color:#4b83c8;color:#f0f6ff}
+html[data-theme="dark"] .staff-metric-green{background:linear-gradient(145deg,#176b5a,#1a443f);border-color:#39a88c;color:#eafff6}
+html[data-theme="dark"] .staff-metric-coral{background:linear-gradient(145deg,#874354,#503343);border-color:#bd6b7e;color:#fff1f3}
+html[data-theme="dark"] .staff-metric-violet{background:linear-gradient(145deg,#5b4a9b,#38345e);border-color:#8b7ad0;color:#f5f0ff}
+/* Staff overview panel uses a deliberate blue-to-violet wash, never plain white in dark mode. */
+html[data-theme="light"] .staff-overview{background:linear-gradient(125deg,#fff 0%,#edf5ff 54%,#f3edff 100%);border-color:#d4e2f5}
+html[data-theme="dark"] .staff-overview{background:linear-gradient(125deg,#1d3b60 0%,#243858 52%,#3a315e 100%);border-color:#536b94}
+html[data-theme="dark"] .staff-overview-head :is(h3,p),html[data-theme="dark"] .staff-overview-note{color:#d8e4f5}
+html[data-theme="dark"] .staff-overview-head h3{color:#fff}
+html[data-theme="dark"] .staff-eyebrow{color:#a9c9ff}
+/* Ledger transaction categories: blue opening, amber invoice, emerald payment. */
+html[data-theme="light"] .ledger-transaction-row.opening-row{border-left:5px solid #3978f6;background:linear-gradient(110deg,#eaf2ff,#fff 68%)}
+html[data-theme="light"] .ledger-transaction-row.is-invoice{border-left:5px solid #e5a43b;background:linear-gradient(110deg,#fff4df,#fff 68%)}
+html[data-theme="light"] .ledger-transaction-row.is-payment{border-left:5px solid #10a98b;background:linear-gradient(110deg,#e5f8f1,#fff 68%)}
+html[data-theme="dark"] .ledger-transaction-row.opening-row{border-left:5px solid #68a1ff;background:linear-gradient(110deg,#244d7b,#1c3048 70%)}
+html[data-theme="dark"] .ledger-transaction-row.is-invoice{border-left:5px solid #f0bd65;background:linear-gradient(110deg,#554126,#263247 70%)}
+html[data-theme="dark"] .ledger-transaction-row.is-payment{border-left:5px solid #39d0a7;background:linear-gradient(110deg,#155447,#1d3446 70%)}
+html[data-theme="dark"] .ledger-transaction-row :is(strong,b){color:#f8fbff}
+html[data-theme="dark"] .ledger-transaction-row :is(small,.muted){color:#d1deef}
+/* Bright but legible chips and semantic status badges. */
+html[data-theme="light"] .credit-period-pill{background:linear-gradient(100deg,#dce7ff,#d8f6ee);color:#254a9a;border:1px solid #b7c9f7;font-weight:800}
+html[data-theme="dark"] .credit-period-pill{background:linear-gradient(100deg,#4a4b91,#176c70);color:#fff;border:1px solid #8d9bea;font-weight:800}
+html[data-theme="light"] .ledger-history-count{background:linear-gradient(100deg,#dce8ff,#e8e0ff);color:#3e4d9a;border:1px solid #c4cff8}
+html[data-theme="dark"] .ledger-history-count{background:linear-gradient(100deg,#384e91,#51417f);color:#fff;border:1px solid #7c82c5}
+html[data-theme="light"] .staff-state{background:#d9f5e8;color:#176448;border:1px solid #a9dfc7}
+html[data-theme="dark"] .staff-state{background:#176b54;color:#e4fff4;border:1px solid #43b58d}
+html[data-theme="dark"] .status.overdue,html[data-theme="dark"] .badge.overdue{background:#743b49;color:#fff0f2;border:1px solid #b96779}
+html[data-theme="dark"] .status.upcoming,html[data-theme="dark"] .badge.upcoming{background:#284d78;color:#eaf4ff;border:1px solid #5c8fc7}
+/* Buttons: saturated blue-to-cyan primary actions, rich secondary and clear danger actions. */
+html[data-theme="light"] :is(button,.button,.btn).primary,
+html[data-theme="light"] button[type="submit"]{background:linear-gradient(110deg,#356ff0,#168fca);color:#fff;border:1px solid #397de4;box-shadow:0 7px 16px #276bd52b}
+html[data-theme="dark"] :is(button,.button,.btn).primary,
+html[data-theme="dark"] button[type="submit"]{background:linear-gradient(110deg,#3977f5,#13a3bb);color:#fff;border:1px solid #5b9aff;box-shadow:0 7px 18px #147bc34a}
+html[data-theme="dark"] :is(button,.button,.btn).danger,
+html[data-theme="dark"] button.danger{background:linear-gradient(110deg,#713744,#943e50);color:#fff;border-color:#bd6376}
+html[data-theme="light"] :is(button,.button,.btn).danger,
+html[data-theme="light"] button.danger{background:linear-gradient(110deg,#ffe7e9,#ffdadd);color:#922e43;border-color:#f0b5c0}
+/* Input surfaces and focus states follow the selected theme. */
+html[data-theme="light"] :is(input,select,textarea){background:#fff;color:#172b46;border-color:#cbd9eb}
+html[data-theme="dark"] :is(input,select,textarea){background:#1c3048;color:#f1f6ff;border-color:#405a78}
+html[data-theme="dark"] :is(input,select,textarea)::placeholder{color:#9fb2ca}
+html[data-theme="light"] :is(input,select,textarea):focus{border-color:#3978f6;box-shadow:0 0 0 3px #3978f626}
+html[data-theme="dark"] :is(input,select,textarea):focus{border-color:#6ca2ff;box-shadow:0 0 0 3px #3978f640}
+/* Crisp typography: no opacity tricks that fade headings or helper text. */
+html[data-theme="dark"] :is(.record,.panel,.view,.chart-card,.ledger-history,.vendor-dues,.staff-pane,.payroll-summary) :is(h1,h2,h3,h4,strong){color:#f5f8ff}
+html[data-theme="dark"] :is(.record,.panel,.view,.chart-card,.ledger-history,.vendor-dues,.staff-pane,.payroll-summary) :is(p,small,label,.muted){color:#c4d2e4}
+html[data-theme="light"] :is(.record,.panel,.view,.chart-card,.ledger-history,.vendor-dues,.staff-pane,.payroll-summary) :is(h1,h2,h3,h4,strong){color:#172d49}
+html[data-theme="light"] :is(.record,.panel,.view,.chart-card,.ledger-history,.vendor-dues,.staff-pane,.payroll-summary) :is(p,small,label,.muted){color:#586f89}
