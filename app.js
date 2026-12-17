@@ -151,7 +151,7 @@ async function loadViewerApprovals(){
 }
 async function updateViewerApproval(action,userId,enabled){
  const promptText=action==='approve'?'Approve this Viewer account?':action==='reject'?'Reject this Viewer account?':(enabled?'Grant read-only Payroll access?':'Revoke Payroll access?');
- if(!confirm(promptText))return;
+ if(!confirm(promptText)){if(action==='set_payroll_access')await loadViewerApprovals();return;}
  try{
   const body={action,user_id:userId};if(action==='set_payroll_access')body.enabled=enabled;
   const {data,error}=await db.functions.invoke('viewer-admin',{body});
