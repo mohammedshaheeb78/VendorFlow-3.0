@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
     new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
   try {
-    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\\s+/i, '');
+    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     if (!token) return respond({ ok: false, error: 'Sign-in required' }, 401);
     const url = Deno.env.get('SUPABASE_URL')!;
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
