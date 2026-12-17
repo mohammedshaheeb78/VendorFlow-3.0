@@ -87,9 +87,10 @@ async function load(){ $('status').textContent='Syncing…';for(let t of Object.
 
 $('refreshViewerApprovals').onclick=loadViewerApprovals;
 $('viewerApprovalsList').onclick=e=>{
- const approve=e.target.closest('[data-viewer-approve]'),reject=e.target.closest('[data-viewer-reject]');
+ const approve=e.target.closest('[data-viewer-approve]'),reject=e.target.closest('[data-viewer-reject]'),payroll=e.target.closest('[data-payroll-access]');
  if(approve)updateViewerApproval('approve',approve.dataset.viewerApprove);
  if(reject)updateViewerApproval('reject',reject.dataset.viewerReject);
+ if(payroll)updateViewerApproval('set_payroll_access',payroll.dataset.payrollAccess,payroll.checked);
 };
 async function startClient(url,key){
  db=window.supabase.createClient(url,key,{auth:{experimental:{passkey:true}}});
@@ -139,13 +140,24 @@ async function loadViewerApprovals(){
   const {data,error}=await db.functions.invoke('viewer-admin',{body:{action:'list'}});
   if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Could not load viewer registrations.');
   const viewers=data.viewers||[];
-  host.innerHTML=viewers.map(v=>'<article style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px;margin:10px 0;border:1px solid #dbe5f0;border-radius:13px;background:var(--card,#fff)"><div><strong>'+esc(v.display_name||'New viewer')+'</strong><div class="muted">'+esc(v.email||'')+' · '+esc(new Date(v.created_at).toLocaleString())+'</div></div><div style="display:flex;gap:8px"><button class="primary" type="button" data-viewer-approve="'+esc(v.user_id)+'">Approve</button><button class="secondary" type="button" data-viewer-reject="'+esc(v.user_id)+'">Reject</button></div></article>').join('')||'<p class="muted">No pending registrations.</p>';
+  host.innerHTML=viewers.map(v=>{
+   const pending=v.status==='pending';
+   const actions=pending
+    ? '<button class="primary" type="button" data-viewer-approve="'+esc(v.user_id)+'">Approve Viewer</button><button class="secondary" type="button" data-viewer-reject="'+esc(v.user_id)+'">Reject</button>'
+    : '<label style="display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" data-payroll-access="'+esc(v.user_id)+'" '+(v.payroll_access?'checked':'')+' style="width:auto"> Payroll access</label>';
+   return '<article style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px;margin:10px 0;border:1px solid #dbe5f0;border-radius:13px;background:var(--card,#fff)"><div><strong>'+esc(v.display_name||'Viewer account')+'</strong><div class="muted">'+esc(v.email||'')+' · '+esc(v.status)+'</div></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'+actions+'</div></article>';
+  }).join('')||'<p class="muted">No Viewer registrations yet.</p>';
  }catch(error){host.innerHTML='<p class="message">'+esc(error.message||String(error))+'</p>';}
 }
-async function updateViewerApproval(action,userId){
- if(!confirm((action==='approve'?'Approve':'Reject')+' this Viewer account?'))return;
- try{const {data,error}=await db.functions.invoke('viewer-admin',{body:{action,user_id:userId}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Could not update viewer access.');await loadViewerApprovals();}
- catch(error){alert(error.message||String(error));}
+async function updateViewerApproval(action,userId,enabled){
+ const promptText=action==='approve'?'Approve this Viewer account?':action==='reject'?'Reject this Viewer account?':(enabled?'Grant read-only Payroll access?':'Revoke Payroll access?');
+ if(!confirm(promptText))return;
+ try{
+  const body={action,user_id:userId};if(action==='set_payroll_access')body.enabled=enabled;
+  const {data,error}=await db.functions.invoke('viewer-admin',{body});
+  if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Could not update Viewer access.');
+  await loadViewerApprovals();
+ }catch(error){alert(error.message||String(error));await loadViewerApprovals();}
 }
 function errorAccess(error,access){
  return !!error || !access?.ok;
