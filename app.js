@@ -256,3 +256,22 @@ restore();
  window.VendorFlowI18n={apply};
  apply();
 })();
+
+// Global workspace search: vendors, invoices, payments and their transaction details.
+(()=>{
+ const input=$('globalSearch'),results=$('globalSearchResults');if(!input||!results)return;
+ const textOf=o=>Object.entries(o||{}).filter(([k,v])=>!['id','vendor_id','created_at','updated_at'].includes(k)&&v!=null&&typeof v!=='object').map(([k,v])=>String(v)).join(' ');
+ function search(q){
+  const needle=q.trim().toLowerCase();if(needle.length<2){results.hidden=true;results.innerHTML='';return;}
+  const hits=[];
+  data.vendors.forEach(v=>{const hay=(v.name+' '+(v.code||'')+' '+(v.phone||'')+' '+textOf(v)).toLowerCase();if(hay.includes(needle))hits.push({kind:'Vendor',id:v.id,vendorId:v.id,title:v.name,detail:[v.code,v.phone].filter(Boolean).join(' · ')||'Vendor account'});});
+  data.invoices.forEach(x=>{const v=data.vendors.find(z=>z.id===x.vendor_id),hay=(textOf(x)+' '+(v?.name||'')).toLowerCase();if(hay.includes(needle))hits.push({kind:'Invoice',id:x.id,vendorId:x.vendor_id,title:(x.invoice_no||'Invoice')+' · '+(v?.name||'Vendor'),detail:[x.invoice_date?'Invoice '+x.invoice_date:'',x.due_date?'Due '+x.due_date:'','Amount '+cash(x.amount)].filter(Boolean).join(' · ')});});
+  data.payments.forEach(x=>{const v=data.vendors.find(z=>z.id===x.vendor_id),hay=(textOf(x)+' '+(v?.name||'')).toLowerCase();if(hay.includes(needle))hits.push({kind:'Payment',id:x.id,vendorId:x.vendor_id,title:'Payment · '+(v?.name||'Vendor'),detail:[x.payment_date,x.mode,x.reference?'Ref '+x.reference:'','Amount '+cash(x.amount)].filter(Boolean).join(' · ')});});
+  results.innerHTML=hits.length?hits.slice(0,30).map((x,i)=>'<button type="button" class="global-search-result" data-search-vendor="'+String(x.vendorId||'')+'"><span class="global-search-kind">'+x.kind+'</span><strong>'+esc(x.title)+'</strong><small>'+esc(x.detail)+'</small></button>').join(''):'<p class="global-search-empty">No matching vendors, invoices or payments.</p>';
+  results.hidden=false;
+ }
+ input.addEventListener('input',()=>search(input.value));
+ results.addEventListener('click',e=>{const b=e.target.closest('[data-search-vendor]');if(!b)return;const id=b.dataset.searchVendor;if(id){tab('ledger');$('lv').value=id;ledger();}results.hidden=true;input.blur();});
+ document.addEventListener('click',e=>{if(!e.target.closest('.global-search-wrap'))results.hidden=true;});
+ input.addEventListener('focus',()=>{if(input.value.trim().length>=2)search(input.value);});
+})();
