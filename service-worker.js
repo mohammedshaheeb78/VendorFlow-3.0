@@ -1,5 +1,5 @@
-const C='vf-shell-90';
-const A=['./','./index.html','./config.js?v=20261215-1','./style.css?v=20261218-36','./app.js?v=20261218-42','./staff.js?v=20261215-15','./manifest.json','./brand.css?v=20261216-01','./vendorflow-logo.svg','./icon-192.png','./icon-512.png','./vendorflow-icon.svg','./assets/payment-upi-v2.svg','./assets/payment-neft.svg','./assets/payment-cheque.svg','./assets/payment-cash-v2.svg'];
+const C='vf-shell-91';
+const A=['./','./index.html','./config.js?v=20261215-1','./style.css?v=20261218-36','./app.js?v=20261218-43','./staff.js?v=20261215-15','./manifest.json','./brand.css?v=20261216-01','./vendorflow-logo.svg','./icon-192.png','./icon-512.png','./vendorflow-icon.svg','./assets/payment-upi-v2.svg','./assets/payment-neft.svg','./assets/payment-cheque.svg','./assets/payment-cash-v2.svg'];
 const VIEWER_PATH=new URL('./viewer/',self.registration.scope).pathname;
 self.addEventListener('install',event=>event.waitUntil(caches.open(C).then(cache=>cache.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('vf-shell-')&&key!==C).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
