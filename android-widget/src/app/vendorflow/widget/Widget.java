@@ -72,7 +72,7 @@ public final class Widget extends AppWidgetProvider {
 
     static RemoteViews views(Context c, int id, JSONObject data) {
         boolean connected = Vault.connected(c);
-        boolean failed = Vault.prefs(c).getBoolean("failed", false);
+        boolean failed = connected && Vault.prefs(c).getBoolean("failed", false);
         String state = connected ? (failed ? "Sync failed · Tap to retry" : "Waiting for refresh…") : "Tap to sign in";
         String empty = connected ? "Refresh to load invoices" : "Sign in to VendorFlow Main";
         if (data != null) {
@@ -80,10 +80,13 @@ public final class Widget extends AppWidgetProvider {
             state = (failed ? "Sync failed · Last update " : "Updated ") + time;
             empty = "No unpaid invoices over 35 days old";
         }
-        RemoteViews views = new RemoteViews(c.getPackageName(), R.layout.widget);
+        boolean night = WidgetApp.dark(c);
+        RemoteViews views = new RemoteViews(c.getPackageName(), night ? R.layout.widget_night : R.layout.widget);
         views.setTextViewText(R.id.total, data == null ? "₹ —" : data.optString("total"));
         views.setTextViewText(R.id.status, state);
-        views.setTextColor(R.id.status, failed ? 0xFFFFDB91 : 0xFFBCDDFF);
+        views.setTextViewText(R.id.warning, state);
+        views.setViewVisibility(R.id.status, failed ? View.GONE : View.VISIBLE);
+        views.setViewVisibility(R.id.warning, failed ? View.VISIBLE : View.GONE);
         views.setTextViewText(R.id.empty, empty);
         views.setTextViewText(R.id.count, data == null ? "—" : String.valueOf(data.optJSONArray("rows").length()));
         PendingIntent setup = PendingIntent.getActivity(c, 0, new Intent(c, Setup.class), PendingIntent.FLAG_IMMUTABLE);
@@ -93,7 +96,7 @@ public final class Widget extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.refresh, connected ? refresh : setup);
         views.setOnClickPendingIntent(R.id.empty, connected ? refresh : setup);
         Intent adapter = new Intent(c, InvoiceService.class)
-            .setData(Uri.parse("vendorflow-widget://aged-invoices/" + id));
+            .setData(Uri.parse("vendorflow-widget://aged-invoices/" + id + (night ? "/night" : "/day")));
         views.setRemoteAdapter(R.id.rows, adapter);
         views.setEmptyView(R.id.rows, R.id.empty);
         boolean showRows = data != null && data.optJSONArray("rows").length() > 0;

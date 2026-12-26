@@ -59,8 +59,16 @@ final class Ledger {
         return result;
     }
 
+    static String ageDays(LocalDate issued, LocalDate today) {
+        return String.valueOf(ChronoUnit.DAYS.between(issued, today));
+    }
+
+    static String issueDate(LocalDate issued) {
+        return FULL.format(issued);
+    }
+
     static String ageLabel(LocalDate issued, LocalDate today) {
-        return ChronoUnit.DAYS.between(issued, today) + " days old · " + FULL.format(issued);
+        return ageDays(issued, today) + " days old · " + issueDate(issued);
     }
 
     static String money(BigDecimal amount) {

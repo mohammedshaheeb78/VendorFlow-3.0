@@ -27,6 +27,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: VendorFlow-Widget
-          path: android-widget/build/VendorFlow-Widget.apk
+          path: |
+            android-widget/build/VendorFlow-Widget.apk
+            android-widget/build/VendorFlow-Themes.png
           if-no-files-found: error
           retention-days: 30

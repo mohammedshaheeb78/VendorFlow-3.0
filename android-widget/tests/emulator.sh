@@ -28,5 +28,10 @@ done
 adb shell input keyevent 82
 adb install build/VendorFlow-Widget.apk
 adb install build/smoke/test.apk
-adb shell am instrument -w app.vendorflow.widget.test/app.vendorflow.widget.Smoke | tee build/result.txt
-grep -q 'status=VF_WIDGET_PASSED' build/result.txt || { adb logcat -b crash -d | tail -50; exit 1; }
+for night in no yes; do
+  adb shell cmd uimode night "$night"
+  sleep 2
+  adb shell am instrument -w -e night "$night" app.vendorflow.widget.test/app.vendorflow.widget.Smoke | tee "build/result-$night.txt"
+  grep -q 'status=VF_WIDGET_PASSED' "build/result-$night.txt" || { adb logcat -b crash -d | tail -50; exit 1; }
+done
+adb pull /sdcard/Android/data/app.vendorflow.widget/files/VendorFlow-Themes.png build/VendorFlow-Themes.png

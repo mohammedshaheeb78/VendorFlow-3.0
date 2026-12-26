@@ -1,0 +1,23 @@
+<resources>
+    <color name="canvas">#0C121D</color>
+    <color name="panel">#121A29</color>
+    <color name="ink">#F0F4FF</color>
+    <color name="muted">#A9B9D0</color>
+    <color name="line">#263349</color>
+    <color name="hero_start">#1D294F</color>
+    <color name="hero_end">#103C43</color>
+    <color name="hero_ink">#F4F8FF</color>
+    <color name="hero_caption">#D0DEFF</color>
+    <color name="hero_meta">#B2C5E4</color>
+    <color name="hero_line">#307ADCCD</color>
+    <color name="brand">#A2B8FF</color>
+    <color name="brand_partner">#65DACA</color>
+    <color name="accent">#ADC3FF</color>
+    <color name="on_accent">#0C2156</color>
+    <color name="accent_soft">#25385C</color>
+    <color name="refresh">#EE284E5F</color>
+    <color name="refresh_ink">#AEFAF2</color>
+    <color name="age_bg">#3E3025</color>
+    <color name="age_ink">#FFC389</color>
+    <color name="warning">#FFBD92</color>
+</resources>

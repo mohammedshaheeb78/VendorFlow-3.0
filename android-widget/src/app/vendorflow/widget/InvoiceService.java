@@ -1,6 +1,7 @@
 package app.vendorflow.widget;
 
 import android.content.Intent;
+import android.content.Context;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
 import java.time.LocalDate;
@@ -21,7 +22,7 @@ public final class InvoiceService extends RemoteViewsService {
             @Override public RemoteViews getViewAt(int i) {
                 JSONObject item = rows.optJSONObject(i);
                 if (item == null || !Vault.connected(InvoiceService.this)) return null;
-                return row(getPackageName(), item, LocalDate.now());
+                return row(InvoiceService.this, item, LocalDate.now());
             }
             @Override public RemoteViews getLoadingView() { return null; }
             @Override public int getViewTypeCount() { return 1; }
@@ -30,12 +31,16 @@ public final class InvoiceService extends RemoteViewsService {
         };
     }
 
-    static RemoteViews row(String pkg, JSONObject item, LocalDate today) {
-        RemoteViews view = new RemoteViews(pkg, R.layout.aged_invoice);
+    static RemoteViews row(Context c, JSONObject item, LocalDate today) {
+        RemoteViews view = new RemoteViews(c.getPackageName(),
+            WidgetApp.dark(c) ? R.layout.invoice_night : R.layout.aged_invoice);
         LocalDate date = LocalDate.parse(item.optString("date"));
-        view.setTextViewText(R.id.date, Ledger.ageLabel(date, today));
+        view.setTextViewText(R.id.age, Ledger.ageDays(date, today));
+        view.setContentDescription(R.id.badge, Ledger.ageLabel(date, today));
+        view.setTextViewText(R.id.date, Ledger.issueDate(date));
         view.setTextViewText(R.id.vendor, item.optString("vendor"));
-        view.setTextViewText(R.id.number, item.optString("number"));
+        String number = item.optString("number").trim();
+        view.setTextViewText(R.id.number, number.isEmpty() ? "Invoice" : number);
         view.setTextViewText(R.id.amount, item.optString("amount"));
         return view;
     }

@@ -1,0 +1,5 @@
+<resources>
+    <!-- Different layout IDs make RemoteViews reinflate when the mode changes. -->
+    <item name="widget_night" type="layout">@layout/widget</item>
+    <item name="invoice_night" type="layout">@layout/aged_invoice</item>
+</resources>
