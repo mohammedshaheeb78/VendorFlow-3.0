@@ -1,0 +1,35 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/panel" android:orientation="vertical" android:paddingBottom="7dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/header" android:paddingStart="16dp" android:paddingEnd="4dp"
+        android:paddingTop="10dp" android:paddingBottom="10dp" android:gravity="center_vertical">
+        <LinearLayout android:id="@+id/setup" android:orientation="vertical" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content">
+            <TextView style="@style/Label" android:text="Total outstanding" android:textColor="#D2E3FF"/>
+            <TextView android:id="@+id/total" style="@style/Label" android:text="₹ —"
+                android:layout_width="match_parent" android:layout_height="39dp" android:gravity="center_vertical"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+                android:autoSizeMaxTextSize="30sp" android:autoSizeStepGranularity="1sp"
+                android:textColor="#FFFFFF" android:fontFamily="sans-serif" android:textStyle="bold"/>
+            <TextView android:id="@+id/status" style="@style/Label" android:textColor="#BCDDFF"
+                android:textSize="11sp" android:text="Tap to sign in"/>
+        </LinearLayout>
+        <ImageView android:id="@+id/refresh" android:layout_width="48dp" android:layout_height="48dp"
+            android:padding="13dp" android:src="@drawable/ic_refresh" android:contentDescription="Refresh widget"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="4dp"
+        android:gravity="center_vertical">
+        <TextView style="@style/Label" android:text="Payment reminders" android:textStyle="bold"/>
+        <TextView style="@style/Label" android:id="@+id/count" android:text="—" android:layout_marginStart="8dp"
+            android:textSize="11sp" android:textColor="#2147B9" android:background="@drawable/count"/>
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ListView android:id="@+id/rows" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:divider="#DFE7F5" android:dividerHeight="1dp" android:scrollbars="vertical"/>
+        <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:paddingHorizontal="16dp" android:text="Sign in to VendorFlow Main" android:gravity="center_vertical"
+            android:textColor="#43557A" android:textSize="13sp"/>
+    </FrameLayout>
+</LinearLayout>
