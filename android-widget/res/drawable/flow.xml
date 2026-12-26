@@ -1,4 +1,5 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="172dp" android:height="92dp" android:viewportWidth="172" android:viewportHeight="92">
+    <clip-path android:pathData="M0,0H148A24,24 0,0 1,172 24V92H0Z"/>
     <path android:strokeColor="@color/hero_line" android:strokeWidth="0.9" android:pathData="
         M0,96 C83,90 70,30 143,-2
         M12,97 C86,89 76,32 154,-2
