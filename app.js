@@ -25,9 +25,15 @@ function renderVendorDues(){
  if(!items.length){host.innerHTML='<p class="vendor-dues-empty">No outstanding invoices due in the next 7 days.</p>';return}
  host.innerHTML=items.map(x=>{const delta=dayDifference(today,x._dueKey);const overdue=delta<0;const dueToday=delta===0;const status=overdue?'Overdue':dueToday?'Due today':'Upcoming';const cls=overdue?'overdue':dueToday?'due-today':'due-soon';return '<article class="vendor-due-row"><div class="vendor-due-main"><strong>'+esc(x._vendor.name)+'</strong><span>'+esc(x.invoice_no||'Invoice')+' · Invoice '+esc(dateLabel(x.invoice_date))+' · Due '+esc(dateLabel(x._dueKey))+'</span><div class="vendor-due-meta"><span class="credit-period-pill">'+esc(creditPeriodLabel(x))+'</span><span class="vendor-due-status '+cls+'">'+status+'</span></div></div><div class="vendor-due-side"><b>'+cash(x.amount)+'</b><button type="button" class="secondary" data-invoice-paid="'+esc(x.id)+'">Invoice Paid</button></div></article>'}).join('');
 }
+function overviewAmount(id,value){
+ const amount=$(id);
+ amount.textContent=cash(value);
+ // Scale long Indian currency values to keep the paise on the same line.
+ amount.style.setProperty('--amount-length',Math.max(11,amount.textContent.length));
+}
 function render(){
  $('vc').textContent=data.vendors.length;$('ic').textContent=data.invoices.length;$('pc').textContent=data.payments.length;
- $('due').textContent=cash(data.vendors.reduce((a,v)=>a+bal(v),0));
+ overviewAmount('due',data.vendors.reduce((a,v)=>a+bal(v),0));
  draw('vendors');draw('invoices');draw('payments');renderVendorDues();
  const old=$('lv').value;$('lv').innerHTML=data.vendors.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('');if(data.vendors.some(v=>v.id===old))$('lv').value=old;ledger();charts();
 }
@@ -52,7 +58,7 @@ function charts(){
  data.payments.forEach(x=>{const d=(x.payment_date||'').slice(0,7),m=months.find(a=>a.key===d);if(m)m.pay+=+x.amount});
  // Use the same signed payment-date totals as the monthly activity chart.
  const current=months[months.length-1];
- $('paidThisMonth').textContent=cash(Math.round(current.pay*100)/100);
+ overviewAmount('paidThisMonth',Math.round(current.pay*100)/100);
  $('paymentMonth').dateTime=current.key;
  formatPaymentMonth();
  clearTimeout(monthTimer);

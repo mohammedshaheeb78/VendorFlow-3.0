@@ -42,6 +42,8 @@ for(const [width,theme] of [[1360,'light'],[1000,'dark'],[820,'light'],[600,'lig
  assert(rects[4][0]>rects[3][0]);assert(rects[4][0]+rects[4][2]<=width);
  await stats.screenshot({path:'stats'+width+'.png',animations:'disabled'});
 }
+const tamil=fs.readFileSync('node_modules/@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-400-normal.woff2').toString('base64');
+await page.addStyleTag({content:"@font-face{font-family:Tamil;src:url(data:font/woff2;base64,"+tamil+") format('woff2');unicode-range:U+0B80-0BFF}html:lang(ta) .stats{font-family:Tamil,system-ui,sans-serif}"});
 await page.evaluate(()=>document.querySelector('[data-language-toggle]').click());
 console.log('Tamil:',await page.locator('.paid-month').innerText());
 assert.equal(await page.locator('.paid-month span').textContent(),'இந்த மாதம் செலுத்தியது');
@@ -58,6 +60,7 @@ await page.evaluate(()=>{data.payments.push({payment_date:'2027-01-01',amount:-1
 assert.equal(await get('paidThisMonth'),'₹-1,200.00');
 await page.evaluate(()=>{data.payments[0].amount=10000000.25;render()});
 await stats.screenshot({path:'large.png',animations:'disabled'});
+assert(await page.locator('.stat-amount b').evaluateAll(els=>els.every(el=>el.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))),'Large totals should fit on a single line at 320px');
 assert.deepEqual(errors,[]);
 console.log('EN/TA, month rollover in India, empty month, negative net payments and rerender passed.');
 }finally{await browser.close()}
