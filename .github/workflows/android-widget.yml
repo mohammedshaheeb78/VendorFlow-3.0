@@ -1,0 +1,33 @@
+name: Build VendorFlow Android widget
+on:
+  push:
+    branches: [android/vendorflow-widget]
+    paths:
+      - 'android-widget/**'
+      - '.github/workflows/android-widget.yml'
+      - 'config.js'
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Android tools
+        run: |
+          java -version
+          ls "$ANDROID_HOME/build-tools"
+          ls "$ANDROID_HOME/platforms"
+      - name: Test and package widget
+        if: hashFiles('android-widget/build.sh') != ''
+        run: bash android-widget/build.sh
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('android-widget/build.sh') != ''
+        with:
+          name: VendorFlow-Widget
+          path: android-widget/build/VendorFlow-Widget.apk
+          if-no-files-found: error
+          retention-days: 30
