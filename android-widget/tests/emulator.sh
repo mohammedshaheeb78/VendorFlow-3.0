@@ -2,9 +2,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+export ANDROID_USER_HOME="$PWD/build/emulator-user"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 image='system-images;android-35;google_apis;x86_64'
 sdkmanager "$image" >/dev/null
-echo no | avdmanager create avd --name vf-test --package "$image" --force
+avdmanager create avd --name vf-test --package "$image" --device pixel_5 \
+  --path "$ANDROID_AVD_HOME/vf-test.avd" --force
+test -f "$ANDROID_AVD_HOME/vf-test.avd/config.ini"
+# Keep avdmanager and emulator on the same AVD directory across SDK versions.
+printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$ANDROID_AVD_HOME/vf-test.avd" >"$ANDROID_AVD_HOME/vf-test.ini"
+emulator -list-avds | grep -F vf-test
 emulator -avd vf-test -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader \
   -camera-back none -camera-front none >build/emulator.log 2>&1 &
 emulator_pid=$!
