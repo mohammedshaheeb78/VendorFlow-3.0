@@ -47,3 +47,17 @@ OUT=build/VendorFlow-Widget.apk
 "$TOOLS/apksigner" verify --verbose "$OUT"
 "$TOOLS/aapt2" dump badging "$OUT" | sed -n "1,20p"
 sha256sum "$OUT"
+
+# Separate instrumentation APK. Never package test code or sample data in the widget.
+if [[ "${RUN_EMULATOR:-}" == 1 ]]; then
+  mkdir -p build/smoke/{classes,dex}
+  "$TOOLS/aapt2" link -o build/smoke/base.apk --manifest tests/AndroidManifest.xml -I "$ANDROID"
+  javac -encoding UTF-8 --release 8 -cp "$ANDROID:build/classes" -d build/smoke/classes tests/Smoke.java
+  jar cf build/smoke/tests.jar -C build/smoke/classes .
+  "$TOOLS/d8" --release --min-api 26 --lib "$ANDROID" --classpath build/code.jar \
+      --output build/smoke/dex build/smoke/tests.jar
+  (cd build/smoke/dex && zip -q -0 ../base.apk classes*.dex)
+  "$TOOLS/zipalign" -f 4 build/smoke/base.apk build/smoke/aligned.apk
+  "$TOOLS/apksigner" sign --ks "$VF_KEYSTORE" --ks-key-alias widget --ks-pass env:VF_STORE_PASS \
+    --out build/smoke/test.apk build/smoke/aligned.apk
+fi

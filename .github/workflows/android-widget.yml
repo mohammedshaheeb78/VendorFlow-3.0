@@ -11,21 +11,20 @@ permissions:
 jobs:
   assemble:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check Android tools
-        run: |
-          java -version
-          ls "$ANDROID_HOME/build-tools"
-          ls "$ANDROID_HOME/platforms"
-      - name: Test and package widget
-        if: hashFiles('android-widget/build.sh') != ''
+      - name: Test balances, build and verify the signed APK
+        env:
+          RUN_EMULATOR: '1'
         run: bash android-widget/build.sh
+      - name: Install and exercise on Android 15
+        run: |
+          if [ ! -w /dev/kvm ]; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
+          bash android-widget/tests/emulator.sh
       - uses: actions/upload-artifact@v4
-        if: hashFiles('android-widget/build.sh') != ''
         with:
           name: VendorFlow-Widget
           path: android-widget/build/VendorFlow-Widget.apk
