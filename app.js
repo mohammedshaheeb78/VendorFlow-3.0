@@ -25,17 +25,45 @@ function renderVendorDues(){
  if(!items.length){host.innerHTML='<p class="vendor-dues-empty">No outstanding invoices due in the next 7 days.</p>';return}
  host.innerHTML=items.map(x=>{const delta=dayDifference(today,x._dueKey);const overdue=delta<0;const dueToday=delta===0;const status=overdue?'Overdue':dueToday?'Due today':'Upcoming';const cls=overdue?'overdue':dueToday?'due-today':'due-soon';return '<article class="vendor-due-row"><div class="vendor-due-main"><strong>'+esc(x._vendor.name)+'</strong><span>'+esc(x.invoice_no||'Invoice')+' · Invoice '+esc(dateLabel(x.invoice_date))+' · Due '+esc(dateLabel(x._dueKey))+'</span><div class="vendor-due-meta"><span class="credit-period-pill">'+esc(creditPeriodLabel(x))+'</span><span class="vendor-due-status '+cls+'">'+status+'</span></div></div><div class="vendor-due-side"><b>'+cash(x.amount)+'</b><button type="button" class="secondary" data-invoice-paid="'+esc(x.id)+'">Invoice Paid</button></div></article>'}).join('');
 }
+function overviewAmount(id,value){
+ const amount=$(id);
+ amount.textContent=cash(value);
+ // Scale long Indian currency values to keep the paise on the same line.
+ amount.style.setProperty('--amount-length',Math.max(11,amount.textContent.length));
+}
 function render(){
  $('vc').textContent=data.vendors.length;$('ic').textContent=data.invoices.length;$('pc').textContent=data.payments.length;
- $('due').textContent=cash(data.vendors.reduce((a,v)=>a+bal(v),0));
+ overviewAmount('due',data.vendors.reduce((a,v)=>a+bal(v),0));
  draw('vendors');draw('invoices');draw('payments');renderVendorDues();
  const old=$('lv').value;$('lv').innerHTML=data.vendors.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('');if(data.vendors.some(v=>v.id===old))$('lv').value=old;ledger();charts();
 }
+function formatPaymentMonth(){
+ const period=$('paymentMonth');
+ if(!period.dateTime)return;
+ const [year,month]=period.dateTime.split('-').map(Number);
+ period.textContent=new Date(year,month-1,1).toLocaleDateString(document.documentElement.lang==='ta'?'ta-IN':'en-IN',{month:'long',year:'numeric'});
+}
+
+// Keep an open or resumed dashboard in the device's current calendar month.
+function checkOverviewMonth(){
+ const key=$('paymentMonth').dateTime;
+ if(key && key!==localDateKey().slice(0,7))charts();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkOverviewMonth()});
+let monthTimer;
 function charts(){
  const months=[];const now=new Date();
  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('en-IN',{month:'short'}),inv:0,pay:0})}
  data.invoices.forEach(x=>{const d=(x.invoice_date||'').slice(0,7),m=months.find(a=>a.key===d);if(m)m.inv+=+x.amount});
  data.payments.forEach(x=>{const d=(x.payment_date||'').slice(0,7),m=months.find(a=>a.key===d);if(m)m.pay+=+x.amount});
+ // Use the same signed payment-date totals as the monthly activity chart.
+ const current=months[months.length-1];
+ overviewAmount('paidThisMonth',Math.round(current.pay*100)/100);
+ $('paymentMonth').dateTime=current.key;
+ formatPaymentMonth();
+ clearTimeout(monthTimer);
+ const nextMonth=new Date(now.getFullYear(),now.getMonth()+1,1);
+ monthTimer=setTimeout(charts,Math.min(nextMonth-now,2147483647));
  const max=Math.max(1,...months.flatMap(m=>[m.inv,m.pay]));
  $('activityChart').innerHTML=months.map(m=>`<div class="month"><div class="bars"><div class="bar invoice" title="Invoices ${cash(m.inv)}" style="height:${Math.max(3,m.inv/max*100)}%"></div><div class="bar payment" title="Payments ${cash(m.pay)}" style="height:${Math.max(3,m.pay/max*100)}%"></div></div><small>${m.label}</small></div>`).join('');
  const ranked=data.vendors.map(v=>({name:v.name,balance:bal(v)})).filter(v=>v.balance>0).sort((a,b)=>b.balance-a.balance).slice(0,5),top=Math.max(1,...ranked.map(x=>x.balance));
@@ -204,7 +232,7 @@ restore();
  "Vendor balance manager":"விற்பனையாளர் இருப்பு மேலாளர்",
  "Not connected":"இணைக்கப்படவில்லை","Lock":"பூட்டு","Overview":"மேலோட்டம்","Ledger":"கணக்கேடு","Invoices":"விலைப்பட்டியல்கள்","Payments":"கொடுப்பனவுகள்","Vendors":"விற்பனையாளர்கள்","Staff":"பணியாளர்கள்",
  "Your business, in flow.":"உங்கள் வணிகம் ஒரே பார்வையில்.","A clear view of vendors, payments and what needs your attention.":"விற்பனையாளர்கள், கொடுப்பனவுகள் மற்றும் கவனிக்க வேண்டியவற்றைத் தெளிவாகப் பாருங்கள்.","Workspace overview":"பணியிட மேலோட்டம்",
- "Total vendors":"மொத்த விற்பனையாளர்கள்","In your workspace":"உங்கள் பணியிடத்தில்","Recorded invoices":"பதிவுசெய்த விலைப்பட்டியல்கள்","Recorded payments":"பதிவுசெய்த கொடுப்பனவுகள்","Total outstanding":"மொத்த நிலுவை",
+ "Total vendors":"மொத்த விற்பனையாளர்கள்","In your workspace":"உங்கள் பணியிடத்தில்","Recorded invoices":"பதிவுசெய்த விலைப்பட்டியல்கள்","Recorded payments":"பதிவுசெய்த கொடுப்பனவுகள்","Total outstanding":"மொத்த நிலுவை","Paid this month":"இந்த மாதம் செலுத்தியது",
  "PAYMENT REMINDERS":"கொடுப்பனவு நினைவூட்டல்கள்","Invoice due reminders":"விலைப்பட்டியல் நிலுவை நினைவூட்டல்கள்","Highlights each invoice credit period, calculated from invoice date to due date.":"ஒவ்வொரு விலைப்பட்டியலின் தேதியிலிருந்து செலுத்த வேண்டிய தேதி வரையிலான கடன் காலத்தைக் காட்டுகிறது.",
  "Loading vendor due dates…":"நிலுவைத் தேதிகள் ஏற்றப்படுகின்றன…","No outstanding invoices due in the next 7 days.":"அடுத்த 7 நாட்களில் செலுத்த வேண்டிய நிலுவை விலைப்பட்டியல்கள் இல்லை.",
  "Monthly activity":"மாதாந்திர செயல்பாடு","Invoice and payment totals for recent months":"சமீபத்திய மாதங்களின் விலைப்பட்டியல் மற்றும் கொடுப்பனவு மொத்தங்கள்","Top outstanding vendors":"அதிக நிலுவை கொண்ட விற்பனையாளர்கள்","Vendors with the largest balances":"அதிக இருப்புத் தொகை கொண்ட விற்பனையாளர்கள்","Invoices":"விலைப்பட்டியல்கள்","Payments":"கொடுப்பனவுகள்",
@@ -247,6 +275,7 @@ restore();
  }
  function apply(){
   document.documentElement.lang=language==="ta"?"ta":"en";
+  formatPaymentMonth();
   document.querySelectorAll("[data-language-toggle]").forEach(b=>{b.textContent=language==="ta"?"English":"தமிழ்";b.setAttribute("aria-label",language==="ta"?"Switch to English":"தமிழுக்கு மாற்றவும்");});
   document.body.childNodes.forEach(translateNode);
  }
