@@ -1328,3 +1328,22 @@ html[data-theme="dark"] .global-search-result{color:#edf4ff;border-color:#34465e
 html[data-theme="dark"] .global-search-result:hover{background:#293e58}
 html[data-theme="dark"] .global-search-label{color:#b4c3d6}
 @media(max-width:520px){.global-search-wrap{padding:0 12px;margin:10px auto 14px}.global-search-results{left:12px;right:12px}}
+
+/* Overview pairs the two money totals, with the three record counts grouped together. */
+#dashboard .stats{grid-template-columns:repeat(3,minmax(0,1fr)) repeat(2,minmax(0,1.55fr))}
+#dashboard .stats .stat-amount{container-type:inline-size}
+#dashboard .stats .stat-amount b{font-size:clamp(15px,13cqi,32px);font-variant-numeric:tabular-nums}
+html[data-theme="light"] .stats .paid-month:nth-child(5){background:linear-gradient(145deg,#def7f4,#fff 72%);border-color:#b4e5dd}
+html[data-theme="light"] .stats .paid-month span{color:#087067}
+html[data-theme="dark"] .stats .paid-month:nth-child(5){background:linear-gradient(145deg,#145359,#1a2e42 78%);border-color:#307579}
+.stats .paid-month:after{background:#b7ece3}
+@media(max-width:999px){
+ #dashboard .stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #dashboard .stats article{grid-column:span 2;overflow-wrap:anywhere}
+ #dashboard .stats .stat-amount{grid-column:span 3}
+}
+@media(max-width:520px){
+ #dashboard .stats article:not(.stat-amount){padding:10px}
+ #dashboard .stats article:not(.stat-amount) small{display:none}
+ #dashboard .stats article:not(.stat-amount) b{margin-bottom:0}
+}
