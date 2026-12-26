@@ -28,7 +28,7 @@ PY
 "$TOOLS/aapt2" compile --dir res -o build/res.zip
 "$TOOLS/aapt2" link -o build/base.apk --manifest AndroidManifest.xml \
   -I "$ANDROID" --java build/gen build/res.zip
-javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID" -d build/classes \
+javac -encoding UTF-8 --release 8 -classpath "$ANDROID" -d build/classes \
   $(find src build/gen -name '*.java')
 jar cf build/code.jar -C build/classes .
 "$TOOLS/d8" --release --min-api 26 --lib "$ANDROID" --output build/dex build/code.jar
