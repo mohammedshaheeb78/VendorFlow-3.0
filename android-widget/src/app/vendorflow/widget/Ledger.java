@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -11,25 +13,30 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Same balance, vendor eligibility and seven-day window as Main's bal/renderVendorDues. */
+/** Keep Main's signed balances independent from invoice age and paid flags. */
 final class Ledger {
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH);
+    static final int AGE_LIMIT = 35;
     private static final DateTimeFormatter FULL = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
     private final Map<String, BigDecimal> balances = new HashMap<>();
     private final Map<String, String> names = new HashMap<>();
-    private final List<Reminder> invoices = new ArrayList<>();
+    private final List<Invoice> invoices = new ArrayList<>();
 
     void vendor(String id, String name, String opening) {
         names.put(id, name);
         balances.put(id, new BigDecimal(opening));
     }
 
-    void invoice(String id, String number, String amount, boolean paid, String due) {
+    void invoice(String id, String number, String amount, boolean paid, String invoiceDate) {
         BigDecimal value = new BigDecimal(amount);
         if (!balances.containsKey(id)) return;
         balances.put(id, balances.get(id).add(value));
-        if (paid || due.length() < 10) return;
-        invoices.add(new Reminder(id, names.get(id), number, money(value), LocalDate.parse(due.substring(0, 10))));
+        if (paid || invoiceDate == null || invoiceDate.length() < 10) return;
+        try {
+            LocalDate issued = LocalDate.parse(invoiceDate.substring(0, 10));
+            invoices.add(new Invoice(id, names.get(id), number, money(value), issued));
+        } catch (DateTimeParseException invalidDate) {
+            // An undated invoice still affects the balance, but its age is unknown.
+        }
     }
 
     void payment(String id, String amount) {
@@ -43,19 +50,17 @@ final class Ledger {
         return money(sum);
     }
 
-    List<Reminder> reminders(LocalDate today) {
-        LocalDate limit = today.plusDays(7);
-        List<Reminder> result = new ArrayList<>();
-        for (Reminder item : invoices)
-            if (!item.due.isAfter(limit) && balances.get(item.id).signum() > 0) result.add(item);
-        result.sort(Comparator.comparing(r -> r.due));
+    List<Invoice> agedInvoices(LocalDate today) {
+        LocalDate cutoff = today.minusDays(AGE_LIMIT);
+        List<Invoice> result = new ArrayList<>();
+        for (Invoice item : invoices)
+            if (item.issued.isBefore(cutoff) && balances.get(item.id).signum() > 0) result.add(item);
+        result.sort(Comparator.comparing(r -> r.issued));
         return result;
     }
 
-    static String dueLabel(LocalDate date, LocalDate today) {
-        if (date.equals(today)) return "Due today";
-        String day = (date.getYear() == today.getYear() ? DATE : FULL).format(date);
-        return (date.isBefore(today) ? "Overdue · " : "Due ") + day;
+    static String ageLabel(LocalDate issued, LocalDate today) {
+        return ChronoUnit.DAYS.between(issued, today) + " days old · " + FULL.format(issued);
     }
 
     static String money(BigDecimal amount) {
@@ -65,15 +70,15 @@ final class Ledger {
         return (rounded.signum() < 0 ? "₹-" : "₹") + out;
     }
 
-    static final class Reminder {
+    static final class Invoice {
         final String id, vendor, number, amount;
-        final LocalDate due;
-        Reminder(String id, String vendor, String number, String amount, LocalDate due) {
+        final LocalDate issued;
+        Invoice(String id, String vendor, String number, String amount, LocalDate issued) {
             this.id = id;
             this.vendor = vendor;
             this.number = number;
             this.amount = amount;
-            this.due = due;
+            this.issued = issued;
         }
     }
 }

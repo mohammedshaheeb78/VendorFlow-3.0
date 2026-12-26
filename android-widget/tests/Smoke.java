@@ -40,12 +40,14 @@ public final class Smoke extends Instrumentation {
             check(((TextView) setup.findViewById(R.id.feedback)).getText().length() > 0, "Empty credentials");
             LocalDate today = LocalDate.now();
             JSONObject item = new JSONObject().put("vendor", "Sample vendor").put("number", "VF-42")
-                .put("amount", "₹-1,200.00").put("date", today.toString());
+                .put("amount", "₹-1,200.00").put("date", today.minusDays(42).toString());
             JSONObject sample = new JSONObject().put("total", "₹1,23,456.90")
                 .put("rows", new JSONArray().put(item)).put("day", today.toString())
                 .put("timestamp", System.currentTimeMillis());
             Vault.put(c, "session", new JSONObject().put("test",true));
             Vault.put(c, "summary", sample);
+            check(Widget.snapshot(c) == null, "Old cache must be hidden");
+            Vault.put(c, "summary", sample.put("ageLimit", 35));
             check(!Vault.prefs(c).getString("summary", "").contains("Sample vendor"), "Stored summary");
             JSONObject restored = Widget.snapshot(c);
             check(restored != null && restored.getString("total").equals("₹1,23,456.90"), "Keystore round trip");
@@ -61,10 +63,16 @@ public final class Smoke extends Instrumentation {
                         View.MeasureSpec.makeMeasureSpec(205*density, View.MeasureSpec.EXACTLY));
                     view.layout(0,0,view.getMeasuredWidth(),view.getMeasuredHeight());
                     check(text(view,R.id.total).equals("₹1,23,456.90"), "Balance display");
+                    check(text(view,R.id.sectionTitle).equals("Invoices over 35 days"), "Age heading");
                     check(text(view,R.id.count).equals("1"), "Count display");
-                    check(view.findViewById(R.id.rows).getMeasuredHeight() >= 54*density, "Reminder space");
-                    View row = ReminderService.row(c.getPackageName(), item, today).apply(setup,host);
-                    check(text(row,R.id.date).equals("Due today"), "Due label");
+                    check(view.findViewById(R.id.rows).getMeasuredHeight() >= 54*density, "Invoice space");
+                    View row = InvoiceService.row(c.getPackageName(), item, today).apply(setup,host);
+                    check(text(row,R.id.date).startsWith("42 days old · "), "Age label");
+                    check(text(row,R.id.number).equals("VF-42"), "Invoice number");
+                    JSONObject none = new JSONObject(restored.toString()).put("rows", new JSONArray());
+                    View empty = Widget.views(c, 42, none).apply(setup,host);
+                    check(text(empty,R.id.count).equals("0"), "Empty count");
+                    check(text(empty,R.id.empty).equals("No unpaid invoices over 35 days old"), "Empty message");
                     check(text(row,R.id.amount).equals("₹-1,200.00"), "Signed invoice");
                     check(text(row,R.id.vendor).equals("Sample vendor"), "Vendor");
                 } catch (Throwable t) { problem[0] = t; }

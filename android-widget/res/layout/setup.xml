@@ -35,7 +35,7 @@
         <TextView android:id="@+id/feedback" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:accessibilityLiveRegion="polite" android:textColor="#193984" android:textSize="14sp" android:layout_marginTop="12dp"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="Anyone who can see your home screen can see the balance and reminders. Sign out here to clear this phone’s widget."
+            android:text="Anyone who can see your home screen can see the balance and invoice details. Sign out here to clear this phone’s widget."
             android:textColor="#526481" android:textSize="13sp" android:layout_marginTop="18dp"/>
     </LinearLayout>
 </ScrollView>

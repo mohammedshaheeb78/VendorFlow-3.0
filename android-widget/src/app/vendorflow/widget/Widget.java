@@ -56,7 +56,7 @@ public final class Widget extends AppWidgetProvider {
         try {
             if (!Vault.connected(c)) return null;
             JSONObject data = Vault.get(c, "summary");
-            if (data == null || !LocalDate.now().toString().equals(data.getString("day"))) return null;
+            if (data == null || data.optInt("ageLimit") != Ledger.AGE_LIMIT || !LocalDate.now().toString().equals(data.getString("day"))) return null;
             return data;
         } catch (Exception unavailable) { return null; }
     }
@@ -74,11 +74,11 @@ public final class Widget extends AppWidgetProvider {
         boolean connected = Vault.connected(c);
         boolean failed = Vault.prefs(c).getBoolean("failed", false);
         String state = connected ? (failed ? "Sync failed · Tap to retry" : "Waiting for refresh…") : "Tap to sign in";
-        String empty = connected ? "Refresh to load reminders" : "Sign in to VendorFlow Main";
+        String empty = connected ? "Refresh to load invoices" : "Sign in to VendorFlow Main";
         if (data != null) {
             String time = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(data.optLong("timestamp")));
             state = (failed ? "Sync failed · Last update " : "Updated ") + time;
-            empty = "Nothing overdue or due in the next 7 days";
+            empty = "No unpaid invoices over 35 days old";
         }
         RemoteViews views = new RemoteViews(c.getPackageName(), R.layout.widget);
         views.setTextViewText(R.id.total, data == null ? "₹ —" : data.optString("total"));
@@ -92,8 +92,8 @@ public final class Widget extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.setup, connected && data == null && failed ? refresh : setup);
         views.setOnClickPendingIntent(R.id.refresh, connected ? refresh : setup);
         views.setOnClickPendingIntent(R.id.empty, connected ? refresh : setup);
-        Intent adapter = new Intent(c, ReminderService.class)
-            .setData(Uri.parse("vendorflow-widget://reminders/" + id));
+        Intent adapter = new Intent(c, InvoiceService.class)
+            .setData(Uri.parse("vendorflow-widget://aged-invoices/" + id));
         views.setRemoteAdapter(R.id.rows, adapter);
         views.setEmptyView(R.id.rows, R.id.empty);
         boolean showRows = data != null && data.optJSONArray("rows").length() > 0;

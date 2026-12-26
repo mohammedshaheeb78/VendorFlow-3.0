@@ -147,18 +147,19 @@ final class Server {
         Ledger ledger = new Ledger();
         read("vendors", "id,name,opening_balance", row ->
             ledger.vendor(row.getString("id"), row.getString("name"), row.getString("opening_balance")));
-        read("invoices", "vendor_id,invoice_no,amount,is_paid,due_date", row ->
+        read("invoices", "vendor_id,invoice_no,amount,is_paid,invoice_date", row ->
             ledger.invoice(row.getString("vendor_id"), row.isNull("invoice_no") ? "" : row.getString("invoice_no"),
-                row.getString("amount"), row.getBoolean("is_paid"), row.isNull("due_date") ? "" : row.getString("due_date")));
+                row.getString("amount"), row.getBoolean("is_paid"), row.isNull("invoice_date") ? "" : row.getString("invoice_date")));
         read("payments", "vendor_id,amount", row ->
             ledger.payment(row.getString("vendor_id"), row.getString("amount")));
         LocalDate today = LocalDate.now();
-        JSONArray reminders = new JSONArray();
-        for (Ledger.Reminder item : ledger.reminders(today)) {
-            reminders.put(new JSONObject().put("vendor", item.vendor).put("number", item.number)
-                .put("amount", item.amount).put("date", item.due.toString()));
+        JSONArray invoices = new JSONArray();
+        for (Ledger.Invoice item : ledger.agedInvoices(today)) {
+            invoices.put(new JSONObject().put("vendor", item.vendor).put("number", item.number)
+                .put("amount", item.amount).put("date", item.issued.toString()));
         }
-        return new JSONObject().put("total", ledger.total()).put("rows", reminders)
+        return new JSONObject().put("ageLimit", Ledger.AGE_LIMIT)
+            .put("total", ledger.total()).put("rows", invoices)
             .put("day", today.toString()).put("timestamp", System.currentTimeMillis());
     }
 }

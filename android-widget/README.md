@@ -3,7 +3,7 @@
 Install the signed APK on Android 8 or newer. Open **VendorFlow Widget**, enter the email and password you use for Main and tap **Add to home screen**. On launchers without the Add button, long-press an empty space on the home screen, open **Widgets** and drag **VendorFlow Main** into place.
 
 - The top panel shows the sum of all opening balances plus invoices minus payments, including credits. Tap the amount for setup and sign-out.
-- Scroll through unpaid invoices with a due date no later than seven days from today, oldest first. Only vendors with a positive balance qualify. Marking a Main invoice paid removes the reminder. As in Main, only payment entries reduce the balance.
+- Scroll through unpaid invoices older than 35 calendar days, oldest first. An invoice appears on day 36, based on its invoice date and the phone’s local date. Each row shows the vendor, amount, age, invoice date and invoice number when present. Only vendors with a positive balance qualify. Paid or undated invoices are omitted from the list. The age filter and paid flag never change the total.
 - Tap the circular arrow to refresh. Android schedules background sync approximately every 30 minutes while the widget is installed. Battery or network restrictions may delay it. On a failed sync the widget keeps only the last successful summary from the same day and labels it with its update time.
 
 ## Access and privacy

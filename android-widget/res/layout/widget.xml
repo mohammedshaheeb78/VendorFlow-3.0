@@ -21,7 +21,7 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="4dp"
         android:gravity="center_vertical">
-        <TextView style="@style/Label" android:text="Payment reminders" android:textStyle="bold"/>
+        <TextView style="@style/Label" android:id="@+id/sectionTitle" android:text="Invoices over 35 days" android:textStyle="bold"/>
         <TextView style="@style/Label" android:id="@+id/count" android:text="—" android:layout_marginStart="8dp"
             android:textSize="11sp" android:textColor="#2147B9" android:background="@drawable/count"/>
     </LinearLayout>

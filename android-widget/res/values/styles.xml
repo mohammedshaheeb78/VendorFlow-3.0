@@ -1,5 +1,5 @@
 <resources>
-    <string name="description">Total outstanding and unpaid invoices overdue or due within seven days.</string>
+    <string name="description">Total outstanding and unpaid invoices more than 35 days old.</string>
     <style name="Theme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#2147B9</item>

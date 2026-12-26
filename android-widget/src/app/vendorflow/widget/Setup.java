@@ -68,9 +68,9 @@ public final class Setup extends Activity {
         findViewById(R.id.form).setVisibility(linked ? View.GONE : View.VISIBLE);
         findViewById(R.id.controls).setVisibility(linked ? View.VISIBLE : View.GONE);
         findViewById(R.id.pin).setVisibility(canPin ? View.VISIBLE : View.GONE);
-        if (!linked) help.setText("Sign in with your Main email and password to show total outstanding and payment reminders.");
+        if (!linked) help.setText("Sign in with your Main email and password to see total outstanding and unpaid invoices older than 35 days.");
         else if (Widget.ids(this).length > 0)
-            help.setText("Your widget is connected. Scroll for more reminders. Tap the refresh icon for the latest figures.");
+            help.setText("Your widget is connected. Invoices over 35 days old appear oldest first. Tap the refresh icon for the latest figures.");
         else help.setText(canPin ? "Tap below and confirm placement on your home screen."
             : "Long-press a blank area on your home screen, choose Widgets, then drag VendorFlow Main into place.");
     }
